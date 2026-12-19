@@ -84,6 +84,95 @@ export const TIER_BILDER: Record<string, string> = {
      <path d="M56 80 Q54 92 60 94 Q66 92 62 80 Z" fill="${F.rot}" stroke-width="3"/>
      ${augen(54, 14)}`,
   ),
+  ente: tier(
+    '#DFF1FB',
+    `<ellipse cx="60" cy="88" rx="40" ry="22" fill="#2F8F5B"/>
+     <circle cx="60" cy="54" r="30" fill="#2F8F5B"/>
+     <path d="M36 74 Q60 82 84 74" fill="none" stroke="${F.weiss}" stroke-width="6"/>
+     <path d="M44 62 Q60 56 76 62 Q78 72 60 74 Q42 72 44 62 Z" fill="${F.honigSatt}"/>
+     <path d="M48 66 H72" fill="none" stroke-width="3"/>
+     ${augen(46, 13)}`,
+  ),
+  ziege: tier(
+    '#E9F5DC',
+    `<path d="M46 30 Q36 8 28 14 Q38 18 42 36 Z M74 30 Q84 8 92 14 Q82 18 78 36 Z" fill="#B8A88E"/>
+     <path d="M38 40 Q20 38 14 48 Q26 54 40 50 Z M82 40 Q100 38 106 48 Q94 54 80 50 Z" fill="${F.weiss}"/>
+     <path d="M40 40 Q40 26 60 26 Q80 26 80 40 L72 86 H48 Z" fill="${F.weiss}"/>
+     <ellipse cx="60" cy="84" rx="14" ry="11" fill="#F2D6CF"/>
+     <path d="M54 94 Q60 114 66 94 Z" fill="${F.weiss}"/>
+     <circle cx="55" cy="84" r="2.5" fill="${K}" stroke="none"/><circle cx="65" cy="84" r="2.5" fill="${K}" stroke="none"/>
+     ${augen(52, 11)}`,
+  ),
+  loewe: tier(
+    '#FFF1C9',
+    `<circle cx="60" cy="62" r="48" fill="#C9782E"/>
+     <path d="M24 34 L32 44 M96 34 L88 44 M14 64 H26 M106 64 H94 M26 94 L36 86 M94 94 L84 86" fill="none" stroke-width="4"/>
+     <circle cx="34" cy="32" r="9" fill="${F.honigSatt}"/><circle cx="86" cy="32" r="9" fill="${F.honigSatt}"/>
+     <circle cx="60" cy="64" r="32" fill="${F.honigSatt}"/>
+     <ellipse cx="60" cy="80" rx="15" ry="11" fill="${F.creme}"/>
+     <path d="M53 72 H67 L60 79 Z" fill="${K}" stroke-width="3"/>
+     <path d="M60 79 V84 M53 86 Q60 90 67 86" fill="none" stroke-width="3"/>
+     ${augen(58, 13)}`,
+  ),
+  pinguin: tier(
+    '#DCEFFA',
+    `<ellipse cx="60" cy="72" rx="38" ry="44" fill="#2E3440"/>
+     <path d="M60 40 Q36 44 34 76 Q38 108 60 110 Q82 108 86 76 Q84 44 60 40 Z" fill="${F.weiss}"/>
+     <path d="M50 64 L60 58 L70 64 L60 72 Z" fill="${F.honigSatt}" stroke-width="3.5"/>
+     <path d="M42 114 Q48 104 56 114 Z M64 114 Q72 104 78 114 Z" fill="${F.honigSatt}" stroke-width="3"/>
+     ${augen(50, 11)}`,
+  ),
+  giraffe: tier(
+    '#E3F2FB',
+    `<path d="M44 26 V12 M76 26 V12" fill="none" stroke-width="5"/>
+     <circle cx="44" cy="12" r="5" fill="#8A5A3B"/><circle cx="76" cy="12" r="5" fill="#8A5A3B"/>
+     <path d="M34 32 Q20 26 16 34 Q24 42 36 40 Z M86 32 Q100 26 104 34 Q96 42 84 40 Z" fill="${F.honigSatt}"/>
+     <path d="M36 44 Q36 22 60 22 Q84 22 84 44 L80 96 Q60 110 40 96 Z" fill="${F.honigSatt}"/>
+     <path d="M44 32 l8 -2 l2 8 l-8 2 Z M70 30 l8 2 l-2 8 l-8 -2 Z M40 68 l8 2 l-2 8 l-6 -2 Z M74 70 l6 -2 l2 8 l-8 2 Z" fill="#B8742F" stroke-width="2.5"/>
+     <ellipse cx="60" cy="92" rx="20" ry="14" fill="#F2D2A0"/>
+     <circle cx="53" cy="92" r="2.5" fill="${K}" stroke="none"/><circle cx="67" cy="92" r="2.5" fill="${K}" stroke="none"/>
+     ${augen(54, 12)}`,
+  ),
+  schwein: tier(
+    '#E8F6E4',
+    `<path d="M30 40 L24 14 L50 30 Z M90 40 L96 14 L70 30 Z" fill="#F2A9B5"/>
+     <circle cx="60" cy="64" r="40" fill="#F7BFC8"/>
+     <ellipse cx="60" cy="76" rx="18" ry="13" fill="#F2A0AE"/>
+     <ellipse cx="54" cy="76" rx="3.5" ry="5" fill="${K}" stroke="none"/><ellipse cx="66" cy="76" rx="3.5" ry="5" fill="${K}" stroke="none"/>
+     <circle cx="34" cy="74" r="6" fill="${F.wange}" stroke="none"/><circle cx="86" cy="74" r="6" fill="${F.wange}" stroke="none"/>
+     ${augen(54, 14)}`,
+  ),
+  seeloewe: tier(
+    '#D7EEFA',
+    `<path d="M14 108 Q60 94 106 108 V120 H14 Z" fill="${F.himmel}" stroke="none"/>
+     <path d="M36 112 Q30 70 42 50 Q50 34 64 34 Q84 36 84 56 Q84 76 74 112 Z" fill="#7D6656"/>
+     <ellipse cx="72" cy="62" rx="16" ry="12" fill="#A58C7A"/>
+     <ellipse cx="74" cy="56" rx="5" ry="3.5" fill="${K}" stroke="none"/>
+     <path d="M62 64 H52 M62 68 L52 72 M82 64 H92 M82 68 L92 72" fill="none" stroke-width="2.5"/>
+     <circle cx="60" cy="18" r="11" fill="${F.rot}"/><path d="M52 12 Q60 8 68 12" fill="none" stroke="${F.weiss}" stroke-width="3"/>
+     <path d="M36 96 Q22 98 20 108 L40 104 Z" fill="#7D6656"/>
+     ${augen(46, 9, 66)}`,
+  ),
+  frosch: tier(
+    '#E6F5FD',
+    `<ellipse cx="60" cy="74" rx="44" ry="34" fill="${F.blatt}"/>
+     <circle cx="38" cy="40" r="16" fill="${F.blatt}"/><circle cx="82" cy="40" r="16" fill="${F.blatt}"/>
+     <circle cx="38" cy="40" r="9" fill="${F.weiss}"/><circle cx="82" cy="40" r="9" fill="${F.weiss}"/>
+     <circle cx="39" cy="41" r="5" fill="${K}" stroke="none"/><circle cx="83" cy="41" r="5" fill="${K}" stroke="none"/>
+     <path d="M34 74 Q60 96 86 74" fill="none" stroke-width="4"/>
+     <circle cx="30" cy="80" r="6" fill="${F.wange}" stroke="none"/><circle cx="90" cy="80" r="6" fill="${F.wange}" stroke="none"/>`,
+  ),
+  amsel: tier(
+    '#FDEFD4',
+    `<path d="M10 104 Q60 94 110 104" fill="none" stroke="#8A5A3B" stroke-width="7"/>
+     <path d="M84 70 L112 52 L106 78 Z" fill="#2E3440"/>
+     <ellipse cx="62" cy="72" rx="32" ry="26" fill="#2E3440"/>
+     <circle cx="44" cy="46" r="20" fill="#2E3440"/>
+     <path d="M26 44 L8 50 L26 54 Z" fill="${F.honigSatt}" stroke-width="3.5"/>
+     <circle cx="40" cy="42" r="7" fill="${F.honigSatt}" stroke-width="3"/><circle cx="40" cy="42" r="3" fill="${K}" stroke="none"/>
+     <path d="M54 96 V104 M70 96 V104" fill="none" stroke="${F.honigSatt}" stroke-width="4"/>
+     <path d="M50 72 Q64 64 80 74" fill="none" stroke="#596172" stroke-width="4"/>`,
+  ),
 };
 
 export const TIER_ARTEN = Object.keys(TIER_BILDER);

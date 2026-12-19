@@ -1,6 +1,6 @@
 // Einstellungen und Tagesdaten in localStorage. Jede Änderung wird sofort gespeichert.
 import { useSyncExternalStore } from 'react';
-import { mitgelieferteDateien, startConfig } from './start';
+import { CONFIG_VERSION, START_TIERE, mitgelieferteDateien, startConfig } from './start';
 import type { Config, Tagesdaten } from './typen';
 
 const CONFIG_KEY = 'bienchen.config';
@@ -14,6 +14,12 @@ function ladeConfig(): Config {
     const roh = localStorage.getItem(CONFIG_KEY);
     if (!roh) return basis;
     const gespeichert = JSON.parse(roh) as Partial<Config>;
+    // Einmalig: neu mitgelieferte Tiere zu einer älteren Einstellung hinzufügen.
+    if ((gespeichert.version ?? 1) < CONFIG_VERSION && gespeichert.tiere) {
+      const da = new Set(gespeichert.tiere.map((t) => t.art ?? t.id));
+      gespeichert.tiere = [...gespeichert.tiere, ...START_TIERE.filter((t) => !da.has(t.art ?? t.id))];
+      gespeichert.version = CONFIG_VERSION;
+    }
     // Neue Felder aus späteren Versionen ergänzen, ohne Gespeichertes zu überschreiben.
     return {
       ...basis,

@@ -50,7 +50,19 @@ export const START_TIERE: Tier[] = [
   { id: 'schaf', name: 'Schaf', art: 'schaf', aktiv: true },
   { id: 'katze', name: 'Katze', art: 'katze', aktiv: true },
   { id: 'huhn', name: 'Huhn', art: 'huhn', aktiv: true },
+  { id: 'ente', name: 'Ente', art: 'ente', aktiv: true },
+  { id: 'ziege', name: 'Ziege', art: 'ziege', aktiv: true },
+  { id: 'schwein', name: 'Schwein', art: 'schwein', aktiv: true },
+  { id: 'loewe', name: 'Löwe', art: 'loewe', aktiv: true },
+  { id: 'giraffe', name: 'Giraffe', art: 'giraffe', aktiv: true },
+  { id: 'pinguin', name: 'Pinguin', art: 'pinguin', aktiv: true },
+  { id: 'seeloewe', name: 'Seelöwe', art: 'seeloewe', aktiv: true },
+  { id: 'frosch', name: 'Frosch', art: 'frosch', aktiv: true },
+  { id: 'amsel', name: 'Amsel', art: 'amsel', aktiv: true },
 ];
+
+/** Version der Grundeinstellungen. Steigt, wenn neue mitgelieferte Tiere dazukommen. */
+export const CONFIG_VERSION = 2;
 
 export function startConfig(): Config {
   const routinen = [
@@ -83,7 +95,7 @@ export function startConfig(): Config {
   }
 
   return {
-    version: 1,
+    version: CONFIG_VERSION,
     routinen,
     personen: [
       { id: 'mama', name: 'Mama', platzhalter: 'mama' },
