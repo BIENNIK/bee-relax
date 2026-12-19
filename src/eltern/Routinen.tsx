@@ -12,7 +12,7 @@ import {
 import { SortableContext, arrayMove, horizontalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useState } from 'react';
-import { datumKey } from '../daten/logik';
+import { datumKey, varianteFuer } from '../daten/logik';
 import { aendereConfig, useConfig } from '../daten/speicher';
 import { neueId } from '../daten/start';
 import type { Config, Routine, Schritt, Stimmung } from '../daten/typen';
@@ -87,7 +87,9 @@ export function Routinen() {
 
 function RoutineEditor({ routine: r }: { routine: Routine }) {
   const config = useConfig();
-  const [varianteId, setVarianteId] = useState(r.varianten[0].id);
+  // Mit der Variante öffnen, die heute in der Kinder-Ansicht läuft
+  const heuteId = varianteFuer(config, r, new Date()).id;
+  const [varianteId, setVarianteId] = useState(heuteId);
   const [symbolFuer, setSymbolFuer] = useState<string | 'routine' | 'neu' | null>(null);
   const variante = r.varianten.find((v) => v.id === varianteId) ?? r.varianten[0];
 
@@ -205,6 +207,7 @@ function RoutineEditor({ routine: r }: { routine: Routine }) {
             {r.varianten.map((v) => (
               <button key={v.id} type="button" className={v.id === variante.id ? 'an' : ''} onClick={() => setVarianteId(v.id)}>
                 {v.name}
+                {v.id === heuteId ? ' (heute)' : ''}
               </button>
             ))}
             <button type="button" onClick={neueVariante}>
