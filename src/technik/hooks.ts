@@ -20,12 +20,21 @@ export function useJetzt(): Date {
 export function useFenstergroesse() {
   const [g, setG] = useState({ b: window.innerWidth, h: window.innerHeight });
   useEffect(() => {
-    const f = () => setG({ b: window.innerWidth, h: window.innerHeight });
+    const messen = () => setG({ b: window.innerWidth, h: window.innerHeight });
+    // Ältere iPads melden die neue Größe nach dem Drehen erst verzögert – daher mehrmals nachmessen.
+    const timer: number[] = [];
+    const f = () => {
+      messen();
+      timer.push(window.setTimeout(messen, 150), window.setTimeout(messen, 500), window.setTimeout(messen, 1000));
+    };
     window.addEventListener('resize', f);
     window.addEventListener('orientationchange', f);
+    document.addEventListener('visibilitychange', f);
     return () => {
+      timer.forEach(clearTimeout);
       window.removeEventListener('resize', f);
       window.removeEventListener('orientationchange', f);
+      document.removeEventListener('visibilitychange', f);
     };
   }, []);
   return g;
