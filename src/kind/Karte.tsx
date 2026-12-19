@@ -21,7 +21,7 @@ interface Props {
 
 
 /** Großer grüner Haken für erledigte Karten. */
-const HAKEN = `<circle cx="50" cy="50" r="44" fill="#5DB761" stroke="#fff" stroke-width="7"/><path d="M29 52 L44 66 L72 36" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+export const HAKEN = `<circle cx="50" cy="50" r="44" fill="#5DB761" stroke="#fff" stroke-width="7"/><path d="M29 52 L44 66 L72 36" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 export function Karte(p: Props) {
   const { mass: m } = p;

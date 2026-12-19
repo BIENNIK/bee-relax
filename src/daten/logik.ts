@@ -52,6 +52,23 @@ export function aktiveRoutine(config: Config, tag: Tagesdaten, jetzt: Date): Rou
   return config.routinen.find((r) => imFenster(r, jetzt)) ?? null;
 }
 
+/** Welche Routine der Startbildschirm hervorhebt: die gerade aktive, sonst die als Nächstes beginnende. */
+export function vorgeschlageneRoutine(config: Config, tag: Tagesdaten, jetzt: Date): Routine | null {
+  const aktiv = aktiveRoutine(config, tag, jetzt);
+  if (aktiv) return aktiv;
+  const j = minutenVon(jetzt);
+  let beste: Routine | null = null;
+  let abstand = Infinity;
+  for (const r of config.routinen) {
+    const d = (minuten(r.start) - j + 1440) % 1440;
+    if (d < abstand) {
+      abstand = d;
+      beste = r;
+    }
+  }
+  return beste;
+}
+
 export function varianteFuer(config: Config, routine: Routine, datum: Date): Variante {
   const id = config.wochenplan[routine.id]?.[datum.getDay()];
   return routine.varianten.find((v) => v.id === id) ?? routine.varianten[0];

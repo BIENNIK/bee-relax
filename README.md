@@ -98,7 +98,8 @@ Eine neue Adresse wäre für das iPad eine neue App mit leerem Speicher. Für de
 2. **Teilen-Symbol** (Quadrat mit Pfeil) → **Zum Home-Bildschirm** → „Hinzufügen". Ab jetzt nur noch über das
    bee-relax-Symbol auf dem Home-Bildschirm öffnen (Vollbild, offline).
 3. Einmal mit Internet öffnen und kurz warten – danach läuft alles offline (außer neues Wetter).
-4. **Elternmodus:** **irgendwo 3 Sekunden** mit einem Finger gedrückt halten (ohne zu wackeln) und die Rechenaufgabe lösen.
+4. **Startbildschirm:** Die App startet mit je einer Kachel für Morgen, Mittag und Abend. Die passende leuchtet (die Biene sitzt darauf); antippen öffnet die Karten. Das Haus oben rechts führt zurück, ebenso 3 Minuten ohne Berührung oder 30 Sekunden nachdem alles erledigt ist.
+5. **Elternmodus:** **irgendwo 3 Sekunden** mit einem Finger gedrückt halten (ohne zu wackeln) und die Rechenaufgabe lösen.
    Dort Fotos von Mama und Papa hinzufügen, Zeiten prüfen usw.
 5. **Bildschirm wach halten:** Die App hält den Bildschirm selbst wach. Am zuverlässigsten ist zusätzlich:
    Einstellungen → **Anzeige & Helligkeit** → **Automatische Sperre** → **Nie** (iPad am Ladekabel lassen).

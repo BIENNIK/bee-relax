@@ -497,3 +497,85 @@ img.tierfoto {
   0%, 33% { opacity: 0; transform: scale(0.2); }
   100% { opacity: 1; transform: scale(1); }
 }
+
+/* ---------- Startbildschirm ---------- */
+.start {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.start-kachel {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 4vmin;
+  background: #fffdf8;
+  border: 0.8vmin solid #ecdcb8;
+  box-shadow: 0 1vmin 2.6vmin rgba(120, 80, 10, 0.14);
+  text-align: center;
+  -webkit-transition: -webkit-transform 0.15s ease;
+  transition: transform 0.15s ease;
+}
+.start-kachel.gedrueckt {
+  -webkit-transform: scale(0.95);
+  transform: scale(0.95);
+}
+.start-kachel.dran {
+  background: #ffffff;
+  border: 1.1vmin solid #f5b82e;
+  box-shadow: 0 1.4vmin 4vmin rgba(200, 130, 0, 0.35);
+}
+.start-kachel.fertig {
+  background: #e2f4dc;
+  border-color: #7bc67e;
+}
+.start-symbol {
+  display: block;
+  width: 72%;
+  height: 62%;
+  margin: 10% auto 0;
+}
+.start-kachel:not(.dran) .start-symbol {
+  opacity: 0.8;
+}
+.start-name {
+  font-weight: 700;
+  color: #3d2b1f;
+  margin-top: 2%;
+}
+.start-biene {
+  position: absolute;
+  -webkit-animation: schweben 2.4s ease-in-out infinite;
+  animation: schweben 2.4s ease-in-out infinite;
+}
+@-webkit-keyframes schweben {
+  0%, 100% { -webkit-transform: translateY(0) rotate(-4deg); }
+  50% { -webkit-transform: translateY(-8%) rotate(4deg); }
+}
+@keyframes schweben {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-8%) rotate(4deg); }
+}
+
+/* Haus-Knopf: zurück zum Startbildschirm */
+.nach-hause {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 40;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: 3px solid #ecdcb8;
+  box-shadow: 0 4px 10px rgba(80, 50, 10, 0.15);
+}
+.nach-hause.gedrueckt {
+  -webkit-transform: scale(0.9);
+  transform: scale(0.9);
+}
+.nach-hause svg {
+  width: 100%;
+  height: 100%;
+}

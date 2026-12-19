@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  aktiveRoutine,
   datumKey,
+  vorgeschlageneRoutine,
   personFuer,
   schritteFuer,
   tierZuordnung,
@@ -16,24 +16,65 @@ import { Belohnung } from './Belohnung';
 import { Bienenflug } from './Bienenflug';
 import { Karte } from './Karte';
 import { berechneLayout } from './layout';
-import { ElternDruck, Pause, Stimmungsbild, Wetter } from './Teile';
+import { ElternDruck, Stimmungsbild, Wetter } from './Teile';
+import { NachHause, Start } from './Start';
 import './kind.css';
+
+const RUHE_BIS_START = 3 * 60 * 1000; // so lange ohne Berührung, dann zurück zum Startbildschirm
 
 export function KinderAnsicht({ onEltern }: { onEltern: () => void }) {
   const config = useConfig();
   const jetzt = useJetzt();
   const datum = datumKey(jetzt);
   const tag = useTag(datum);
-  const routine = aktiveRoutine(config, tag, jetzt);
   const wetter = useWetter(config.einstellungen, jetzt);
+  const { b, h } = useFenstergroesse();
+  const [gewaehltId, setGewaehltId] = useState<string | null>(null);
+  const letzteBeruehrung = useRef(Date.now());
+
+  const gewaehlt = config.routinen.find((r) => r.id === gewaehltId) ?? null;
+  const vorschlag = vorgeschlageneRoutine(config, tag, jetzt);
+
+  // Lange nichts berührt: wieder zum Startbildschirm
+  useEffect(() => {
+    if (gewaehltId && Date.now() - letzteBeruehrung.current > RUHE_BIS_START) setGewaehltId(null);
+  }, [jetzt, gewaehltId]);
+  // Neuer Tag: wieder beim Startbildschirm beginnen
+  useEffect(() => setGewaehltId(null), [datum]);
+
+  const beruehrt = () => {
+    letzteBeruehrung.current = Date.now();
+  };
+  const stimmung = (gewaehlt ?? vorschlag ?? config.routinen[0])?.stimmung ?? 'morgen';
 
   return (
-    <div className={'kind stimmung-' + (routine ? routine.stimmung : 'pause')}>
+    <div className={'kind stimmung-' + stimmung} onTouchStartCapture={beruehrt} onMouseDownCapture={beruehrt}>
       <ElternDruck onOeffnen={onEltern}>
-        {routine ? (
-          <Tafel key={routine.id + datum} config={config} routine={routine} tag={tag} jetzt={jetzt} datum={datum} wetter={wetter} />
+        {gewaehlt ? (
+          <Tafel
+            key={gewaehlt.id + datum}
+            config={config}
+            routine={gewaehlt}
+            tag={tag}
+            jetzt={jetzt}
+            datum={datum}
+            wetter={wetter}
+            onZurueck={() => setGewaehltId(null)}
+          />
         ) : (
-          <Pause />
+          <Start
+            config={config}
+            tag={tag}
+            jetzt={jetzt}
+            wetter={wetter}
+            vorschlag={vorschlag}
+            b={b}
+            h={h}
+            onWahl={(r) => {
+              beruehrt();
+              setGewaehltId(r.id);
+            }}
+          />
         )}
       </ElternDruck>
     </div>
@@ -49,6 +90,8 @@ interface TafelProps {
   wetter: WetterStand | null;
   /** Vorschau im Elternmodus: feste Größe, keine Speicherung */
   vorschau?: { b: number; h: number };
+  /** Zurück zum Startbildschirm (Haus-Knopf, und nach dem Neustart) */
+  onZurueck?: () => void;
 }
 
 interface Zeige {
@@ -58,7 +101,7 @@ interface Zeige {
   wiederholung: boolean;
 }
 
-export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau }: TafelProps) {
+export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, onZurueck }: TafelProps) {
   const fenster = useFenstergroesse();
   const { b, h } = vorschau ?? fenster;
   const e = config.einstellungen;
@@ -91,6 +134,8 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau }: 
     }
   }, [allesFertig, e]);
 
+  const zurueck = useRef(onZurueck);
+  zurueck.current = onZurueck;
   // Alles erledigt: nach einer Weile von vorne beginnen, mit neu gemischten Tieren.
   const neustart = e.neustartSekunden;
   useEffect(() => {
@@ -100,6 +145,7 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau }: 
         x.erledigt[routine.id] = [];
         x.mischung = { ...(x.mischung || {}), [routine.id]: ((x.mischung || {})[routine.id] || 0) + 1 };
       });
+      zurueck.current?.();
     }, neustart * 1000);
     return () => clearTimeout(t);
   }, [allesFertig, vorschau, neustart, datum, routine.id]);
@@ -127,7 +173,7 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau }: 
   // damit sich nichts überdeckt (auch im Hochformat oder auf dem iPhone).
   const anzahlKleidung = wetter ? wetterBild(wetter, e).kleidung.length : 0;
   const randL = b * 0.025;
-  const ecke = 90; // freie Fläche oben rechts für den versteckten Eltern-Zugang
+  const ecke = 90; // freie Fläche oben rechts für den Haus-Knopf
   const kopf = wetter ? Math.min(h * 0.2, (b - randL - ecke - 20) / (1.32 + 0.69 * anzahlKleidung)) : h * 0.2;
   const wetterBreite = wetter ? kopf * (1.32 + 0.69 * anzahlKleidung) : 0;
   const sonneGroesse = h * 0.19;
@@ -148,9 +194,10 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau }: 
     by = sonneSichtbar ? h * 0.03 + sonneGroesse / 2 - bg / 2 : layout.reiheTop - bg * 1.1;
   }
 
-  if (schritte.length === 0) return <Pause />;
+  if (schritte.length === 0) return <>{onZurueck && <NachHause onZurueck={onZurueck} groesse={70} />}</>;
   return (
     <div className={'tafel' + (allesFertig ? ' alles-fertig' : '')} style={vorschau ? { width: b, height: h } : undefined}>
+      {onZurueck && !vorschau && <NachHause onZurueck={onZurueck} groesse={70} />}
       <div className="kopf" style={{ height: kopf, top: h * 0.04, left: randL }}>
         <Wetter stand={wetter} e={e} hoehe={kopf} />
       </div>
