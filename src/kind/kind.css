@@ -1,0 +1,484 @@
+/* ---------- Kinder-Ansicht ---------- */
+
+.kind {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  background: #fff6e3;
+}
+.kind.stimmung-morgen {
+  background: #fff1d6;
+  background: -webkit-linear-gradient(top, #ffe9c2 0%, #fff7ea 60%);
+  background: linear-gradient(to bottom, #ffe9c2 0%, #fff7ea 60%);
+}
+.kind.stimmung-mittag {
+  background: #fff6e0;
+  background: -webkit-linear-gradient(top, #e9f5fc 0%, #fff8ea 55%);
+  background: linear-gradient(to bottom, #e9f5fc 0%, #fff8ea 55%);
+}
+.kind.stimmung-abend {
+  background: #ece6f6;
+  background: -webkit-linear-gradient(top, #e4dcf3 0%, #fbf3e8 60%);
+  background: linear-gradient(to bottom, #e4dcf3 0%, #fbf3e8 60%);
+}
+.kind.stimmung-pause {
+  background: #e7e2f3;
+  background: -webkit-linear-gradient(top, #dcd5ee 0%, #f3eee6 100%);
+  background: linear-gradient(to bottom, #dcd5ee 0%, #f3eee6 100%);
+}
+
+.tafel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Wetter oben links: nur Bilder */
+.kopf {
+  position: absolute;
+}
+.wetter {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 0 2.2vh;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 4vh;
+  box-shadow: 0 0.6vh 2vh rgba(120, 80, 20, 0.1);
+  box-sizing: border-box;
+}
+.wetter-trenner {
+  width: 0.5vh;
+  height: 60%;
+  margin: 0 2.2vh 0 1.4vh;
+  background: #f1e3c4;
+  border-radius: 1vh;
+}
+.wetter-kleidung {
+  margin-right: 1.2vh;
+}
+
+/* Sonne / Mond oben in der Mitte rechts – nur Stimmung, nicht antippbar */
+.stimmungsbild {
+  position: absolute;
+  top: 3vh;
+  left: 66%;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.alles-fertig .stimmungsbild {
+  opacity: 0;
+  -webkit-transition: opacity 1.5s ease;
+  transition: opacity 1.5s ease;
+}
+.stimmungsbild svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Karten ---------- */
+
+.kartenplatz {
+  position: absolute;
+  -webkit-transition: left 0.8s ease, width 0.8s ease;
+  transition: left 0.8s ease, width 0.8s ease;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.karten-halter {
+  position: absolute;
+  -webkit-transition: left 0.8s ease, top 0.8s ease, width 0.8s ease, height 0.8s ease, -webkit-transform 0.15s ease;
+  transition: left 0.8s ease, top 0.8s ease, width 0.8s ease, height 0.8s ease, transform 0.15s ease;
+}
+.kartenplatz.gedrueckt .karten-halter {
+  -webkit-transform: scale(0.94);
+  transform: scale(0.94);
+}
+.kartenplatz.versteckt .karte {
+  visibility: hidden;
+}
+
+.karte {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-perspective: 1400px;
+  perspective: 1400px;
+}
+.flipper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  -webkit-transition: -webkit-transform 0.9s ease;
+  transition: transform 0.9s ease;
+}
+.flipper.umgedreht {
+  -webkit-transform: rotateY(180deg);
+  transform: rotateY(180deg);
+}
+.seite {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 3.6vh;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background: #fffdf8;
+  border: 0.6vh solid #ecdcb8;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  overflow: hidden;
+  -webkit-transition: border-color 0.8s ease, background-color 0.8s ease, box-shadow 0.8s ease;
+  transition: border-color 0.8s ease, background-color 0.8s ease, box-shadow 0.8s ease;
+}
+.seite.hinten {
+  -webkit-transform: rotateY(180deg);
+  transform: rotateY(180deg);
+  background: #fff3cf;
+  border-color: #f5c64c;
+  box-shadow: 0 0 3vh rgba(245, 184, 46, 0.55);
+}
+.symbol {
+  width: 78%;
+  height: 62%;
+  margin-bottom: 18%;
+  -webkit-transition: opacity 0.8s ease;
+  transition: opacity 0.8s ease;
+}
+img.foto-symbol {
+  object-fit: cover;
+  border-radius: 2vh;
+}
+
+/* Die anderen Karten: ruhiger, aber gut sichtbar */
+.kartenplatz .vorne .symbol {
+  opacity: 0.72;
+}
+.kartenplatz.aktuell .seite.vorne {
+  background: #ffffff;
+  border: 0.9vh solid #f5b82e;
+  box-shadow: 0 1.4vh 4vh rgba(170, 110, 0, 0.28);
+}
+.kartenplatz.aktuell .vorne .symbol {
+  opacity: 1;
+}
+
+/* Erledigt: Tier klein, Karte leuchtet sanft */
+.tier-klein {
+  width: 74%;
+  height: 0;
+  padding-bottom: 74%;
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 0.6vh solid #fff;
+  box-shadow: 0 0 0 0.5vh #f5c64c;
+  margin-bottom: 22%;
+}
+.tier-klein .tierfoto {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+img.tierfoto {
+  object-fit: cover;
+}
+.symbol-mini {
+  position: absolute;
+  left: 5%;
+  top: 4%;
+  width: 28%;
+  height: 28%;
+  opacity: 0.85;
+}
+.symbol-erledigt {
+  opacity: 0.9;
+}
+
+/* Personenfoto hängt unten an der Karte */
+.personfoto {
+  position: absolute;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  border: 0.7vh solid #ffffff;
+  box-shadow: 0 0.6vh 1.6vh rgba(80, 50, 10, 0.22);
+  box-sizing: border-box;
+}
+.personfoto img,
+.personfoto svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.personfoto.an-karte {
+  left: 50%;
+  bottom: 0;
+  -webkit-transform: translate(-50%, 50%);
+  transform: translate(-50%, 50%);
+  -webkit-transition: width 0.8s ease, height 0.8s ease;
+  transition: width 0.8s ease, height 0.8s ease;
+}
+
+/* "Heute etwas Besonderes": kleiner Stern-Rahmen */
+.kartenplatz.besonders .seite {
+  border-color: #f5b82e;
+  border-style: dashed;
+}
+.kartenplatz.besonders.aktuell .seite.vorne {
+  border-style: dashed;
+}
+.stern {
+  position: absolute;
+  width: 22%;
+  height: 22%;
+  pointer-events: none;
+}
+.stern.s1 { left: -8%; top: -6%; }
+.stern.s2 { right: -8%; top: -6%; }
+.stern.s3 { left: -8%; top: 52%; }
+.stern.s4 { right: -8%; top: 52%; }
+
+/* ---------- Biene ---------- */
+
+.biene-flug {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+  -webkit-transition: -webkit-transform 1.8s cubic-bezier(0.45, 0.05, 0.35, 1);
+  transition: transform 1.8s cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+.biene-skala {
+  width: 100%;
+  height: 100%;
+  -webkit-transition: -webkit-transform 1.8s ease;
+  transition: transform 1.8s ease;
+}
+.biene-skala.gross {
+  -webkit-transform: scale(1.5);
+  transform: scale(1.5);
+}
+.biene-hopser {
+  width: 100%;
+  height: 100%;
+}
+.biene {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.biene-hopser.fliegt {
+  -webkit-animation: hopser 1.8s ease-in-out;
+  animation: hopser 1.8s ease-in-out;
+}
+.biene-hopser.fliegt .fluegel {
+  -webkit-transform-origin: 120px 90px;
+  transform-origin: 120px 90px;
+  -webkit-animation: fluegel 0.3s ease-in-out 6 alternate;
+  animation: fluegel 0.3s ease-in-out 6 alternate;
+}
+@-webkit-keyframes hopser {
+  0% { -webkit-transform: translateY(0); }
+  50% { -webkit-transform: translateY(-9vh) rotate(-6deg); }
+  100% { -webkit-transform: translateY(0); }
+}
+@keyframes hopser {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-9vh) rotate(-6deg); }
+  100% { transform: translateY(0); }
+}
+@-webkit-keyframes fluegel {
+  from { -webkit-transform: scaleY(1); }
+  to { -webkit-transform: scaleY(0.75); }
+}
+@keyframes fluegel {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.75); }
+}
+
+/* Abschluss: weicher Honigschein hinter der Biene, einmal */
+.abschluss-schein {
+  position: absolute;
+  width: 40vh;
+  height: 40vh;
+  margin-left: -20vh;
+  margin-top: -20vh;
+  border-radius: 50%;
+  background: rgba(255, 216, 115, 0.55);
+  pointer-events: none;
+  z-index: 4;
+  -webkit-animation: schein 3s ease-out forwards;
+  animation: schein 3s ease-out forwards;
+}
+@-webkit-keyframes schein {
+  0% { opacity: 0; -webkit-transform: scale(0.3); }
+  45% { opacity: 1; -webkit-transform: scale(1); }
+  100% { opacity: 0.45; -webkit-transform: scale(1.1); }
+}
+@keyframes schein {
+  0% { opacity: 0; transform: scale(0.3); }
+  45% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.45; transform: scale(1.1); }
+}
+
+/* ---------- Belohnung ---------- */
+
+.belohnung {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+}
+.schleier {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 246, 227, 0.88);
+  opacity: 0;
+  -webkit-transition: opacity 0.9s ease;
+  transition: opacity 0.9s ease;
+}
+.belohnung.phase-gross .schleier {
+  opacity: 1;
+}
+.gross-karte {
+  position: absolute;
+  -webkit-transform-origin: 0 0;
+  transform-origin: 0 0;
+  -webkit-transition: -webkit-transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease 0.6s;
+  transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease 0.6s;
+}
+.gross-karte .seite.vorne {
+  background: #fff;
+  border: 0.9vh solid #f5b82e;
+}
+.gross-karte .flipper {
+  -webkit-transition-delay: 0.25s;
+  transition-delay: 0.25s;
+}
+.seite.tier-gross {
+  border: 1.2vh solid #f5b82e;
+  background: #fff;
+  padding: 0;
+}
+.seite.tier-gross .tierfoto {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Pause ---------- */
+
+.pause {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.pause-mond {
+  position: absolute;
+  right: 18%;
+  top: 9%;
+  width: 22vh;
+  height: 22vh;
+  opacity: 0.9;
+}
+.pause-mond svg {
+  width: 100%;
+  height: 100%;
+}
+.pause-wolke {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 62vh;
+  height: 46vh;
+  margin-left: -31vh;
+  margin-top: -18vh;
+}
+.pause-wolke > svg:first-child {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+}
+.pause-biene {
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  width: 34vh;
+  height: 34vh;
+  margin-left: -17vh;
+}
+
+/* ---------- Versteckte Eltern-Ecke ---------- */
+
+.eltern-ecke {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 90px;
+  height: 90px;
+  z-index: 30;
+}
+.eltern-ring {
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 4px solid rgba(61, 43, 31, 0.25);
+  opacity: 0;
+  -webkit-transform: scale(0.2);
+  transform: scale(0.2);
+}
+.eltern-ecke.haelt .eltern-ring {
+  -webkit-animation: ring 3s linear forwards;
+  animation: ring 3s linear forwards;
+}
+@-webkit-keyframes ring {
+  0%, 33% { opacity: 0; -webkit-transform: scale(0.2); }
+  100% { opacity: 1; -webkit-transform: scale(1); }
+}
+@keyframes ring {
+  0%, 33% { opacity: 0; transform: scale(0.2); }
+  100% { opacity: 1; transform: scale(1); }
+}

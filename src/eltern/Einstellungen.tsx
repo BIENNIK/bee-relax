@@ -1,0 +1,369 @@
+// Einstellungen: Personen, Tiere, Belohnung, Ton, Wetter, Sicherung.
+import { useState } from 'react';
+import { datumKey } from '../daten/logik';
+import { dateiLesen, holeMedium, loescheMedium } from '../daten/medien';
+import { exportieren, importieren } from '../daten/sicherung';
+import { aendereConfig, useConfig } from '../daten/speicher';
+import { neueId } from '../daten/start';
+import type { Einstellungen as E, Tier } from '../daten/typen';
+import { PersonFoto, TierBild } from '../kind/Bilder';
+import { useJetzt } from '../technik/hooks';
+import { spielePuffer, spieleTier, tonCacheLeeren } from '../technik/ton';
+import { useWetter, wetterBild, wetterPruefen } from '../wetter/wetter';
+import { aufnahmeStarten, bildLaden, bildSpeichern, dateiWaehlen, tonSpeichern, type Aufnahme } from './bilder';
+import { Zuschnitt } from './Zuschnitt';
+import { Abschnitt, Hinweis, Knopf, Schalter, TextFeld } from './ui';
+
+const setzeE = (fn: (e: E) => void) => aendereConfig((c) => fn(c.einstellungen));
+
+export function Einstellungen() {
+  return (
+    <div>
+      <Personen />
+      <Tiere />
+      <BelohnungUndTon />
+      <WetterEinstellungen />
+      <Sicherung />
+    </div>
+  );
+}
+
+function Personen() {
+  const config = useConfig();
+  const [zuschnitt, setZuschnitt] = useState<{ personId: string; datei: File } | null>(null);
+  return (
+    <Abschnitt titel="Mama, Papa & Co.">
+      <Hinweis>Foto antippen, um ein neues aufzunehmen oder aus der Mediathek zu wählen. Es wird rund zugeschnitten.</Hinweis>
+      <div className="karten-gitter">
+        {config.personen.map((p) => (
+          <div key={p.id} className="eintrag">
+            <button
+              type="button"
+              className="foto-knopf"
+              onClick={async () => {
+                const f = await dateiWaehlen('image/*');
+                if (f) setZuschnitt({ personId: p.id, datei: f });
+              }}
+            >
+              <PersonFoto person={p} groesse={110} />
+              <span>Foto ändern</span>
+            </button>
+            <TextFeld wert={p.name} onChange={(w) => aendereConfig((c) => (c.personen.find((x) => x.id === p.id)!.name = w || p.name))} />
+            {config.personen.length > 1 && (
+              <Knopf
+                klein
+                art="gefahr"
+                onClick={() => {
+                  if (!window.confirm(`${p.name} entfernen?`)) return;
+                  if (p.fotoId) loescheMedium(p.fotoId);
+                  aendereConfig((c) => (c.personen = c.personen.filter((x) => x.id !== p.id)));
+                }}
+              >
+                Entfernen
+              </Knopf>
+            )}
+          </div>
+        ))}
+        <button
+          type="button"
+          className="eintrag neu"
+          onClick={() => aendereConfig((c) => c.personen.push({ id: neueId('p'), name: 'Neue Person', platzhalter: 'neutral' }))}
+        >
+          + Person
+        </button>
+      </div>
+      {zuschnitt && (
+        <Zuschnitt
+          datei={zuschnitt.datei}
+          rund
+          onAbbruch={() => setZuschnitt(null)}
+          onFertig={(id) => {
+            const alt = config.personen.find((x) => x.id === zuschnitt.personId)?.fotoId;
+            if (alt) loescheMedium(alt);
+            aendereConfig((c) => (c.personen.find((x) => x.id === zuschnitt.personId)!.fotoId = id));
+            setZuschnitt(null);
+          }}
+        />
+      )}
+    </Abschnitt>
+  );
+}
+
+function Tiere() {
+  const config = useConfig();
+  const [aufnahme, setAufnahme] = useState<{ tierId: string; a: Aufnahme } | null>(null);
+  const [fehler, setFehler] = useState('');
+  const e = config.einstellungen;
+
+  const setzeTier = (id: string, fn: (t: Tier) => void) =>
+    aendereConfig((c) => {
+      const t = c.tiere.find((x) => x.id === id);
+      if (t) fn(t);
+    });
+
+  const neuesTonSetzen = (t: Tier, tonId: string) => {
+    if (t.tonId) loescheMedium(t.tonId);
+    tonCacheLeeren();
+    setzeTier(t.id, (x) => (x.tonId = tonId));
+  };
+
+  return (
+    <Abschnitt titel="Tiere hinter den Karten">
+      <Hinweis>
+        Jeden Tag wird neu gemischt, welches Tier hinter welcher Karte steckt. Nur angehakte Tiere sind dabei. Eigene Fotos und
+        Töne bleiben nur auf diesem iPad.
+      </Hinweis>
+      {fehler && <p className="fehler-text">{fehler}</p>}
+      <div className="karten-gitter">
+        {config.tiere.map((t) => (
+          <div key={t.id} className={'eintrag tier' + (t.aktiv ? '' : ' aus')}>
+            <button
+              type="button"
+              className="tier-vorschau"
+              title="Foto ändern"
+              onClick={async () => {
+                const f = await dateiWaehlen('image/*');
+                if (!f) return;
+                const img = await bildLaden(f);
+                const id = await bildSpeichern(img, { max: 1000 });
+                if (t.bildId) loescheMedium(t.bildId);
+                setzeTier(t.id, (x) => (x.bildId = id));
+              }}
+            >
+              <TierBild tier={t} />
+            </button>
+            <TextFeld wert={t.name} onChange={(w) => setzeTier(t.id, (x) => (x.name = w || t.name))} />
+            <Schalter label="Dabei" an={t.aktiv} onChange={(an) => setzeTier(t.id, (x) => (x.aktiv = an))} />
+            <div className="knopf-reihe eng">
+              <Knopf klein onClick={() => spieleTier(t, { ...e, stumm: false, lautstaerke: Math.max(0.3, e.lautstaerke) })}>
+                ▶ Anhören
+              </Knopf>
+              <Knopf
+                klein
+                art="leise"
+                onClick={async () => {
+                  const f = await dateiWaehlen('audio/*');
+                  if (!f) return;
+                  try {
+                    const id = await tonSpeichern(f);
+                    const m = await holeMedium(id);
+                    await spielePuffer(m!.daten, e);
+                    neuesTonSetzen(t, id);
+                    setFehler('');
+                  } catch {
+                    setFehler('Diese Tondatei kann das iPad nicht abspielen. Am besten MP3 oder M4A verwenden.');
+                  }
+                }}
+              >
+                Ton wählen
+              </Knopf>
+              {aufnahme?.tierId === t.id ? (
+                <Knopf
+                  klein
+                  art="gefahr"
+                  onClick={async () => {
+                    const blob = await aufnahme.a.stopp();
+                    setAufnahme(null);
+                    const id = await tonSpeichern(blob, 'audio/wav');
+                    neuesTonSetzen(t, id);
+                  }}
+                >
+                  ■ Stopp
+                </Knopf>
+              ) : (
+                <Knopf
+                  klein
+                  art="leise"
+                  disabled={!!aufnahme}
+                  onClick={async () => {
+                    try {
+                      setAufnahme({ tierId: t.id, a: await aufnahmeStarten() });
+                      setFehler('');
+                    } catch {
+                      setFehler('Mikrofon nicht verfügbar. Bitte in den iPad-Einstellungen erlauben oder eine Tondatei wählen.');
+                    }
+                  }}
+                >
+                  ● Aufnehmen
+                </Knopf>
+              )}
+              {(t.bildId || t.tonId) && (
+                <Knopf
+                  klein
+                  art="leise"
+                  onClick={() => {
+                    if (t.bildId) loescheMedium(t.bildId);
+                    if (t.tonId) loescheMedium(t.tonId);
+                    tonCacheLeeren();
+                    setzeTier(t.id, (x) => {
+                      delete x.bildId;
+                      delete x.tonId;
+                    });
+                  }}
+                >
+                  Eigenes entfernen
+                </Knopf>
+              )}
+              {!t.art && !t.bildDatei && (
+                <Knopf klein art="gefahr" onClick={() => aendereConfig((c) => (c.tiere = c.tiere.filter((x) => x.id !== t.id)))}>
+                  Löschen
+                </Knopf>
+              )}
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="eintrag neu"
+          onClick={() => aendereConfig((c) => c.tiere.push({ id: neueId('t'), name: 'Neues Tier', aktiv: true }))}
+        >
+          + Tier
+        </button>
+      </div>
+    </Abschnitt>
+  );
+}
+
+function BelohnungUndTon() {
+  const e = useConfig().einstellungen;
+  return (
+    <Abschnitt titel="Belohnung & Ton">
+      <Schalter label="Tier-Belohnung zeigen" an={e.belohnungAn} onChange={(an) => setzeE((x) => (x.belohnungAn = an))} />
+      <label className="regler-zeile">
+        <span>Anzeigedauer: {e.belohnungSekunden} Sekunden</span>
+        <input type="range" className="regler" min={3} max={12} step={1} value={e.belohnungSekunden}
+          onChange={(ev) => setzeE((x) => (x.belohnungSekunden = Number(ev.target.value)))} />
+      </label>
+      <Schalter label="Lautlos" an={e.stumm} onChange={(an) => setzeE((x) => (x.stumm = an))} />
+      <label className="regler-zeile">
+        <span>Lautstärke</span>
+        <input type="range" className="regler" min={0.05} max={1} step={0.05} value={e.lautstaerke}
+          onChange={(ev) => setzeE((x) => (x.lautstaerke = Number(ev.target.value)))} />
+      </label>
+      <Hinweis>Ohne Belohnung dreht sich die Karte nur um und leuchtet sanft.</Hinweis>
+    </Abschnitt>
+  );
+}
+
+function WetterEinstellungen() {
+  const config = useConfig();
+  const e = config.einstellungen;
+  const jetzt = useJetzt();
+  const stand = useWetter(e, jetzt);
+  const [suche, setSuche] = useState('');
+  const [treffer, setTreffer] = useState<{ name: string; admin1?: string; latitude: number; longitude: number }[]>([]);
+  const [meldung, setMeldung] = useState('');
+  const bild = stand ? wetterBild(stand, e) : null;
+
+  const suchen = async () => {
+    setMeldung('');
+    try {
+      const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=de&name=' + encodeURIComponent(suche));
+      const j = await r.json();
+      setTreffer(j.results || []);
+      if (!j.results) setMeldung('Nichts gefunden.');
+    } catch {
+      setMeldung('Suche geht nur mit Internet.');
+    }
+  };
+
+  return (
+    <Abschnitt titel="Wetter">
+      <p>
+        Ort: <b>{e.ort.name}</b> ({e.ort.lat.toFixed(2)}, {e.ort.lon.toFixed(2)})
+        {stand && (
+          <>
+            {' '}– Stand {stand.datum === datumKey(jetzt) ? 'heute' : stand.datum}, {new Date(stand.geladen).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr
+          </>
+        )}
+      </p>
+      {bild && (
+        <p>
+          Heute bis {Math.round(bild.tmax)} °C, Regen bis {Math.round(bild.regenMax)} %.
+        </p>
+      )}
+      <div className="knopf-reihe">
+        <TextFeld wert={suche} onChange={setSuche} platzhalter="Anderen Ort suchen …" />
+        <Knopf onClick={suchen}>Suchen</Knopf>
+        <Knopf art="leise" onClick={() => wetterPruefen(e, new Date(), true)}>
+          Wetter jetzt neu laden
+        </Knopf>
+      </div>
+      {meldung && <Hinweis>{meldung}</Hinweis>}
+      {treffer.length > 0 && (
+        <div className="knopf-reihe">
+          {treffer.map((t) => (
+            <Knopf
+              key={t.latitude + ',' + t.longitude}
+              art="leise"
+              onClick={() => {
+                setzeE((x) => (x.ort = { name: t.name, lat: Math.round(t.latitude * 100) / 100, lon: Math.round(t.longitude * 100) / 100 }));
+                setTreffer([]);
+              }}
+            >
+              {t.name}
+              {t.admin1 ? ` (${t.admin1})` : ''}
+            </Knopf>
+          ))}
+        </div>
+      )}
+      <div className="formular">
+        <label>
+          Kalt unter (°C) – Winterjacke, Mütze, Handschuhe
+          <TextFeld typ="number" wert={String(e.kaltUnter)} onChange={(w) => setzeE((x) => (x.kaltUnter = Number(w)))} breite={90} />
+        </label>
+        <label>
+          Warm ab (°C) – kurze Hose, Sonnenhut
+          <TextFeld typ="number" wert={String(e.warmAb)} onChange={(w) => setzeE((x) => (x.warmAb = Number(w)))} breite={90} />
+        </label>
+        <label>
+          Regen ab (% Wahrscheinlichkeit) – Regenjacke, Gummistiefel
+          <TextFeld typ="number" wert={String(e.regenAb)} onChange={(w) => setzeE((x) => (x.regenAb = Number(w)))} breite={90} />
+        </label>
+      </div>
+      <Hinweis>Es zählt die höchste Temperatur zwischen 7 und 19 Uhr. Daten: Open-Meteo.com (kostenlos, ohne Anmeldung).</Hinweis>
+    </Abschnitt>
+  );
+}
+
+function Sicherung() {
+  const [meldung, setMeldung] = useState('');
+  return (
+    <Abschnitt titel="Sicherung">
+      <Hinweis>
+        Alles wird sofort auf diesem iPad gespeichert. Mit „Exportieren" bekommst du eine Datei mit allen Einstellungen, Fotos und Tönen –
+        z. B. in iCloud Drive ablegen. „Importieren" stellt alles daraus wieder her (ersetzt den aktuellen Stand).
+      </Hinweis>
+      <div className="knopf-reihe">
+        <Knopf
+          art="haupt"
+          onClick={() =>
+            exportieren()
+              .then(() => setMeldung('Sicherung erstellt.'))
+              .catch((er) => setMeldung('Fehler: ' + er.message))
+          }
+        >
+          Exportieren
+        </Knopf>
+        <Knopf
+          onClick={async () => {
+            const f = await dateiWaehlen('application/json,.json');
+            if (!f) return;
+            if (!window.confirm('Aktuellen Stand durch die Sicherung ersetzen?')) return;
+            try {
+              await importieren(new TextDecoder('utf-8').decode(await dateiLesen(f)));
+              tonCacheLeeren();
+              setMeldung('Sicherung wiederhergestellt.');
+            } catch (er) {
+              setMeldung('Fehler: ' + (er as Error).message);
+            }
+          }}
+        >
+          Importieren
+        </Knopf>
+      </div>
+      {meldung && <p className="etikett gruen">{meldung}</p>}
+      <Hinweis>Version {__APP_VERSION__}</Hinweis>
+    </Abschnitt>
+  );
+}

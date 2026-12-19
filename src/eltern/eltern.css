@@ -1,0 +1,812 @@
+/* ---------- Elternmodus ---------- */
+
+.eltern {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: #fbf6ec;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  font-size: 17px;
+  z-index: 50;
+}
+.eltern h1 {
+  font-size: 24px;
+  margin: 0 16px;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+}
+.eltern h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.eltern h3 {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8a7560;
+  margin: 18px 0 8px;
+}
+.eltern-kopf {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 12px 20px;
+  padding-top: calc(12px + env(safe-area-inset-top));
+  background: #fff;
+  border-bottom: 1px solid #efe3c8;
+}
+.eltern-kopf .logo {
+  height: 52px;
+  width: auto;
+  display: block;
+}
+.eltern-inhalt {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px;
+}
+.scrollbar {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.fusszeile {
+  text-align: center;
+  color: #a08d77;
+  font-size: 14px;
+  margin: 30px 0 10px;
+}
+
+/* Startseite */
+.start-kacheln {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  margin-top: 30px;
+}
+.kachel {
+  width: 280px;
+  margin: 12px;
+  padding: 28px 20px;
+  border-radius: 24px;
+  border: 3px solid #f2dfb0;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(140, 100, 20, 0.08);
+}
+.kachel:active {
+  background: #fff6dc;
+}
+.kachel-symbol {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 12px;
+}
+.kachel-titel {
+  font-weight: 700;
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+.kachel-text {
+  color: #8a7560;
+  font-size: 15px;
+}
+
+/* Knöpfe */
+.knopf {
+  font: inherit;
+  font-size: 16px;
+  border-radius: 14px;
+  padding: 11px 18px;
+  border: 2px solid #e8d6ad;
+  background: #fff;
+  color: #3d2b1f;
+  cursor: pointer;
+  margin: 4px 6px 4px 0;
+  min-height: 46px;
+}
+.knopf:active {
+  -webkit-transform: scale(0.97);
+  transform: scale(0.97);
+}
+.knopf:disabled {
+  opacity: 0.4;
+}
+.knopf-haupt {
+  background: #f5b82e;
+  border-color: #f5b82e;
+  font-weight: 700;
+}
+.knopf-haupt.gross {
+  font-size: 19px;
+  padding: 14px 26px;
+}
+.knopf-leise {
+  background: transparent;
+}
+.knopf-gefahr {
+  border-color: #efc2b6;
+  color: #a5432c;
+  background: #fff;
+}
+.knopf.klein {
+  font-size: 14px;
+  padding: 6px 12px;
+  min-height: 38px;
+  border-radius: 11px;
+}
+.knopf-reihe {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  margin: 10px 0;
+}
+.knopf-reihe.eng {
+  margin: 4px 0;
+}
+
+/* Abschnitte */
+.abschnitt {
+  background: #fff;
+  border-radius: 20px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgba(140, 100, 20, 0.06);
+}
+.abschnitt-kopf {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.hinweis {
+  color: #8a7560;
+  font-size: 15px;
+  margin: 8px 0;
+}
+.fehler-text {
+  color: #a5432c;
+}
+.etikett {
+  display: inline-block;
+  font-size: 13px;
+  background: #fff1cc;
+  border-radius: 8px;
+  padding: 3px 9px;
+  margin-left: 8px;
+  color: #7a5a14;
+}
+.etikett.gruen {
+  background: #def3df;
+  color: #2f6b33;
+}
+
+/* Umschalter (Heute/Morgen, Routinen, Varianten) */
+.umschalter {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.umschalter button {
+  font: inherit;
+  font-size: 17px;
+  padding: 10px 18px;
+  margin: 0 8px 8px 0;
+  border-radius: 14px;
+  border: 2px solid #ead9b2;
+  background: #fff;
+  color: inherit;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+.umschalter button.an {
+  background: #f5b82e;
+  border-color: #f5b82e;
+  font-weight: 700;
+}
+.umschalter.klein {
+  margin: 0;
+}
+.umschalter.klein button {
+  font-size: 15px;
+  padding: 6px 12px;
+  margin-bottom: 0;
+}
+.mini-symbol {
+  width: 30px;
+  height: 30px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+img.mini-symbol {
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Planen */
+.plan-zeile {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-bottom: 1px solid #f3ead6;
+}
+.plan-zeile.besonders .plan-symbol {
+  border: 3px dashed #f5b82e;
+}
+.plan-symbol,
+.symbol-knopf,
+.schritt-symbol {
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 2px solid #efe3c8;
+  background: #fffdf8;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+.plan-symbol svg,
+.plan-symbol img,
+.symbol-knopf svg,
+.schritt-symbol svg,
+.schritt-symbol img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.plan-titel {
+  width: 190px;
+  margin: 0 12px;
+  font-weight: 600;
+}
+.person-knopf {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  font: inherit;
+  font-weight: 700;
+  border: 2px solid #ead9b2;
+  border-radius: 40px;
+  padding: 4px 18px 4px 4px;
+  background: #fff;
+  color: inherit;
+  margin-right: 12px;
+  min-width: 150px;
+}
+.person-knopf .personfoto {
+  border-width: 2px;
+  margin-right: 10px;
+  box-shadow: none;
+  position: relative;
+}
+.plan-aktionen {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+/* Formulare */
+.formular {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-box-align: end;
+  -webkit-align-items: flex-end;
+  align-items: flex-end;
+}
+.formular label {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  font-size: 14px;
+  color: #8a7560;
+  margin: 0 18px 12px 0;
+}
+.formular label > * {
+  margin-top: 5px;
+}
+.textfeld,
+.formular select {
+  font: inherit;
+  font-size: 17px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid #ead9b2;
+  background: #fff;
+  color: #3d2b1f;
+  min-height: 46px;
+  box-sizing: border-box;
+  margin: 4px 8px 4px 0;
+}
+
+/* Routinen-Editor */
+.vorschau {
+  position: relative !important;
+  width: 640px;
+  height: 480px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 6px solid #3d2b1f;
+  margin: 0 auto;
+}
+.schritt-reihe {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-box-align: stretch;
+  -webkit-align-items: stretch;
+  align-items: stretch;
+}
+.schritt-karte {
+  width: 172px;
+  margin: 0 12px 12px 0;
+  padding: 10px;
+  border-radius: 18px;
+  border: 2px solid #ead9b2;
+  background: #fffdf8;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  box-sizing: border-box;
+}
+.schritt-karte.besonders {
+  border: 3px dashed #f5b82e;
+}
+.schritt-karte.zieht {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  background: #fff;
+}
+.schritt-karte .schritt-symbol {
+  width: 110px;
+  height: 110px;
+  margin: 6px 0;
+}
+.schritt-karte .textfeld {
+  width: 100%;
+  margin: 4px 0;
+}
+.dnd-griff {
+  width: 100%;
+  text-align: center;
+  padding: 8px 0;
+  border-radius: 10px;
+  background: #f7edd6;
+  color: #8a7560;
+  font-size: 14px;
+  cursor: -webkit-grab;
+  cursor: grab;
+  touch-action: none;
+}
+.schritt-neu {
+  width: 172px;
+  min-height: 200px;
+  margin: 0 12px 12px 0;
+  border-radius: 18px;
+  border: 3px dashed #e3cf9f;
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  color: #a08d77;
+}
+.wochen-tabelle {
+  border-collapse: collapse;
+  width: 100%;
+}
+.wochen-tabelle th,
+.wochen-tabelle td {
+  padding: 6px;
+  text-align: center;
+}
+.wochen-tabelle tbody th {
+  text-align: left;
+  white-space: nowrap;
+}
+.wochen-feld {
+  font: inherit;
+  font-size: 14px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 2px solid #ead9b2;
+  background: #fff;
+  color: inherit;
+}
+.wochen-feld.we {
+  background: #fff1cc;
+  border-color: #f5c64c;
+}
+
+/* Einstellungen */
+.karten-gitter {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+.eintrag {
+  width: 230px;
+  margin: 0 14px 14px 0;
+  padding: 14px;
+  border-radius: 18px;
+  border: 2px solid #efe3c8;
+  background: #fffdf8;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  box-sizing: border-box;
+}
+.eintrag.tier.aus {
+  opacity: 0.55;
+}
+.eintrag.neu {
+  font: inherit;
+  font-size: 18px;
+  color: #a08d77;
+  border: 3px dashed #e3cf9f;
+  background: transparent;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  min-height: 200px;
+}
+.eintrag .textfeld {
+  width: 100%;
+  text-align: center;
+}
+.foto-knopf {
+  border: none;
+  background: none;
+  font: inherit;
+  color: #8a7560;
+  font-size: 14px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+.foto-knopf .personfoto {
+  position: relative;
+  margin-bottom: 6px;
+}
+.tier-vorschau {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 0;
+  border: 4px solid #f5c64c;
+  background: #fff;
+}
+.tier-vorschau .tierfoto {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Schalter */
+.schalter-zeile {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 10px 0;
+  min-width: 180px;
+  cursor: pointer;
+}
+.schalter {
+  width: 58px;
+  height: 34px;
+  border-radius: 17px;
+  background: #ddd3c2;
+  position: relative;
+  margin-left: 14px;
+  -webkit-transition: background 0.2s;
+  transition: background 0.2s;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+.schalter.an {
+  background: #7bc67e;
+}
+.schalter-knopf {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  -webkit-transition: left 0.2s;
+  transition: left 0.2s;
+}
+.schalter.an .schalter-knopf {
+  left: 27px;
+}
+.regler-zeile {
+  display: block;
+  padding: 8px 0;
+}
+.regler {
+  width: 100%;
+  max-width: 420px;
+  display: block;
+  margin-top: 6px;
+}
+
+/* Dialog */
+.dialog-hintergrund {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(61, 43, 31, 0.4);
+  z-index: 100;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+.dialog {
+  background: #fbf6ec;
+  border-radius: 22px;
+  width: 86%;
+  max-width: 900px;
+  max-height: 88%;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dialog-kopf {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: #fff;
+}
+.dialog-inhalt {
+  padding: 10px 20px 20px;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+}
+.symbol-gitter {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+.symbol-feld {
+  width: 104px;
+  margin: 0 10px 10px 0;
+  padding: 8px 4px;
+  border-radius: 16px;
+  border: 2px solid #efe3c8;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+.symbol-feld svg {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 4px;
+}
+.symbol-feld.gewaehlt {
+  border-color: #f5b82e;
+  background: #fff6dc;
+}
+.zuschnitt-rahmen {
+  position: relative;
+  overflow: hidden;
+  margin: 10px auto;
+  background: #222;
+  border-radius: 12px;
+  touch-action: none;
+}
+.zuschnitt-rahmen img {
+  position: absolute;
+  max-width: none;
+}
+.zuschnitt-maske {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 4px #f5b82e;
+  pointer-events: none;
+}
+.zuschnitt-rahmen.rund .zuschnitt-maske {
+  border-radius: 50%;
+  box-shadow: 0 0 0 400px rgba(0, 0, 0, 0.45), inset 0 0 0 4px #f5b82e;
+}
+
+/* Eltern-Abfrage */
+.tor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  background: rgba(251, 246, 236, 0.97);
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+.tor-karte {
+  text-align: center;
+  width: 420px;
+}
+.tor-titel {
+  color: #8a7560;
+  font-size: 18px;
+  margin: 0 0 6px;
+}
+.tor-aufgabe {
+  font-size: 44px;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+.tor-eingabe {
+  display: inline-block;
+  min-width: 80px;
+  border-bottom: 4px solid #f5b82e;
+}
+.tor-eingabe.falsch {
+  color: #c9a27a;
+}
+.tor-tasten {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.tor-taste {
+  width: 70px;
+  height: 64px;
+  margin: 5px;
+  font: inherit;
+  font-size: 26px;
+  font-weight: 600;
+  border-radius: 16px;
+  border: 2px solid #ead9b2;
+  background: #fff;
+  color: #3d2b1f;
+}
+.tor-taste:active {
+  background: #fff1cc;
+}

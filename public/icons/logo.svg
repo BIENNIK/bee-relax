@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 200" width="620" height="200">
+  <circle cx="100" cy="104" r="88" fill="#FFD873"/>
+  <g transform="translate(8 6) scale(0.92) rotate(-6 100 120)">
+  <g stroke="#3D2B1F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 70 Q70 40 52 32" fill="none"/>
+    <path d="M100 66 Q106 38 126 30" fill="none"/>
+    <circle cx="50" cy="31" r="8" fill="#3D2B1F"/>
+    <circle cx="128" cy="29" r="8" fill="#3D2B1F"/>
+    <g class="fluegel">
+      <ellipse cx="112" cy="62" rx="26" ry="36" transform="rotate(-25 112 62)" fill="#EAF6FD"/>
+      <ellipse cx="148" cy="74" rx="22" ry="30" transform="rotate(22 148 74)" fill="#EAF6FD"/>
+    </g>
+    <path d="M160 114 L186 110 L164 132 Z" fill="#3D2B1F"/>
+    <clipPath id="bk2"><ellipse cx="100" cy="120" rx="64" ry="52"/></clipPath>
+    <ellipse cx="100" cy="120" rx="64" ry="52" fill="#FFC93C"/>
+    <g clip-path="url(#bk2)" stroke="none" fill="#3D2B1F">
+      <rect x="116" y="60" width="17" height="120"/>
+      <rect x="146" y="60" width="17" height="120"/>
+    </g>
+    <ellipse cx="100" cy="120" rx="64" ry="52" fill="none"/>
+    <ellipse cx="56" cy="128" rx="9" ry="6" fill="#F7A08A" stroke="none"/>
+    <ellipse cx="104" cy="128" rx="9" ry="6" fill="#F7A08A" stroke="none"/>
+    <path d="M57 113 Q66 102 75 113 M85 113 Q94 102 103 113" fill="none" stroke-width="6.5"/>
+    <path d="M70 130 Q80 139 90 130" fill="none" stroke-width="6"/>
+  </g></g>
+  <text x="212" y="128" font-family="'Arial Rounded MT Bold','Nunito','Varela Round',-apple-system,sans-serif" font-size="84" font-weight="800" fill="#3D2B1F" letter-spacing="-1">bee<tspan fill="#F5B82E">-</tspan>relax</text>
+</svg>
