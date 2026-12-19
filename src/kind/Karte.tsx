@@ -19,6 +19,10 @@ interface Props {
   onTipp: (karte: HTMLElement) => void;
 }
 
+
+/** Großer grüner Haken für erledigte Karten. */
+const HAKEN = `<circle cx="50" cy="50" r="44" fill="#5DB761" stroke="#fff" stroke-width="7"/><path d="M29 52 L44 66 L72 36" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+
 export function Karte(p: Props) {
   const { mass: m } = p;
   const klassen = ['kartenplatz'];
@@ -63,6 +67,14 @@ export function Karte(p: Props) {
             <Svg markup={STERN} className="stern s3" />
             <Svg markup={STERN} className="stern s4" />
           </>
+        )}
+        {p.erledigt && (
+          <Svg
+            markup={HAKEN}
+            viewBox="0 0 100 100"
+            className="haken"
+            style={{ width: m.w * 0.34, height: m.w * 0.34, right: -m.w * 0.1, top: -m.w * 0.1 }}
+          />
         )}
         <PersonFoto person={p.person} groesse={m.foto} className="an-karte" />
       </div>

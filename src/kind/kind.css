@@ -158,9 +158,9 @@
 .seite.hinten {
   -webkit-transform: rotateY(180deg);
   transform: rotateY(180deg);
-  background: #fff3cf;
-  border-color: #f5c64c;
-  box-shadow: 0 0 3vh rgba(245, 184, 46, 0.55);
+  background: #e2f4dc;
+  border-color: #7bc67e;
+  box-shadow: 0 0 3vh rgba(93, 183, 97, 0.45);
 }
 .symbol {
   width: 78%;
@@ -196,7 +196,7 @@ img.foto-symbol {
   border-radius: 50%;
   overflow: hidden;
   border: 0.6vh solid #fff;
-  box-shadow: 0 0 0 0.5vh #f5c64c;
+  box-shadow: 0 0 0 0.5vh #7bc67e;
   margin-bottom: 22%;
 }
 .tier-klein .tierfoto {
@@ -219,6 +219,27 @@ img.tierfoto {
 }
 .symbol-erledigt {
   opacity: 0.9;
+}
+
+/* Grüner Haken: springt nach dem Umdrehen auf die Ecke */
+.haken {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  -webkit-filter: drop-shadow(0 0.5vh 0.8vh rgba(40, 90, 40, 0.3));
+  filter: drop-shadow(0 0.5vh 0.8vh rgba(40, 90, 40, 0.3));
+  -webkit-animation: haken-rein 0.5s ease-out 0.8s both;
+  animation: haken-rein 0.5s ease-out 0.8s both;
+}
+@-webkit-keyframes haken-rein {
+  0% { -webkit-transform: scale(0); }
+  70% { -webkit-transform: scale(1.2); }
+  100% { -webkit-transform: scale(1); }
+}
+@keyframes haken-rein {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.2); }
+  100% { transform: scale(1); }
 }
 
 /* Personenfoto hängt unten an der Karte */
