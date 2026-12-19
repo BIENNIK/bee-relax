@@ -29,7 +29,7 @@ Kein Konto, kein Server: Alles bleibt auf dem iPad. Nur das Wetter braucht Inter
 
 ```
 cd %USERPROFILE%\Documents
-git clone https://github.com/DEIN-GITHUB-NAME/bee-relax.git
+git clone https://github.com/BIENNIK/bee-relax.git
 cd bee-relax
 npm install
 npm run dev
@@ -79,7 +79,7 @@ git push
 Auf GitHub unter **Actions** siehst du, wie die App gebaut wird (ca. 1 Minute, grüner Haken = fertig).
 Die App ist dann erreichbar unter:
 
-**https://DEIN-GITHUB-NAME.github.io/bee-relax/**
+**https://BIENNIK.github.io/bee-relax/**
 
 ## 5. Änderungen neu veröffentlichen – und was das iPad damit macht
 
