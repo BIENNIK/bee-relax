@@ -105,9 +105,10 @@ export function tierZuordnung(
   routineId: string,
   schritte: Schritt[],
   datum: string,
+  mischung = 0,
 ): Record<string, Tier | undefined> {
   const pool = config.tiere.filter((t) => t.aktiv);
-  const r = zufall(hash(datum + '|' + routineId));
+  const r = zufall(hash(datum + '|' + routineId + (mischung ? '|' + mischung : '')));
   const gemischt = pool.slice();
   for (let i = gemischt.length - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));

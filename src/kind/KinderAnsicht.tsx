@@ -63,10 +63,11 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau }: 
   const e = config.einstellungen;
   const schritte = schritteFuer(config, routine, tag, jetzt);
   const erledigt = tag.erledigt[routine.id] ?? [];
+  const mischung = tag.mischung?.[routine.id] ?? 0;
   const tiere = useMemo(
-    () => tierZuordnung(config, routine.id, schritte, datum),
+    () => tierZuordnung(config, routine.id, schritte, datum, mischung),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [config.tiere, routine.id, schritte.map((s) => s.id).join(','), datum],
+    [config.tiere, routine.id, schritte.map((s) => s.id).join(','), datum, mischung],
   );
   const [zeige, setZeige] = useState<Zeige | null>(null);
   const geradeFertig = useRef(false);

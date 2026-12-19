@@ -196,7 +196,11 @@ function RoutinePlan({
           </Knopf>
         )}
         {istHeute && erledigt.length > 0 && (
-          <Knopf art="gefahr" onClick={() => aendereTag(tagKey, (t) => { t.erledigt[r.id] = []; })}>
+          <Knopf art="gefahr" onClick={() => aendereTag(tagKey, (t) => {
+            t.erledigt[r.id] = [];
+            // Beim Zurücksetzen kommen neue Tiere hinter die Karten
+            t.mischung = { ...(t.mischung || {}), [r.id]: ((t.mischung || {})[r.id] || 0) + 1 };
+          })}>
             Alle Karten zurücksetzen
           </Knopf>
         )}

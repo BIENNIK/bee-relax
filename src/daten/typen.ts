@@ -81,5 +81,7 @@ export interface Tagesdaten {
   /** routineId -> abweichende Schritte nur für diesen Tag */
   ausnahmen: Record<string, Schritt[]>;
   /** Von Hand gewählte Routine oder Pause, gilt bis "bis" (Zeitstempel) */
+  /** routineId -> wie oft die Tiere neu gemischt wurden (beim Zurücksetzen aller Karten) */
+  mischung?: Record<string, number>;
   manuell?: { modus: 'routine' | 'pause'; routineId?: string; bis: number };
 }
