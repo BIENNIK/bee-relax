@@ -40,17 +40,25 @@ function dekodieren(daten: ArrayBuffer): Promise<AudioBuffer> {
 }
 
 async function tierPuffer(tier: Tier): Promise<AudioBuffer | null> {
-  const key = tier.tonId ? 'idb:' + tier.tonId : tier.tonDatei ? 'datei:' + tier.tonDatei : '';
-  if (!key) return null;
+  // Erst das eigene Geräusch, sonst das mitgelieferte (z. B. wenn der eigene Ton verloren ging).
+  if (tier.tonId) {
+    const b = await pufferLaden('idb:' + tier.tonId, async () => (await holeMedium(tier.tonId!))?.daten).catch(() => null);
+    if (b) return b;
+  }
+  if (tier.tonDatei) {
+    const datei = tier.tonDatei;
+    return pufferLaden('datei:' + datei, async () => {
+      const res = await fetch(import.meta.env.BASE_URL + datei);
+      return res.ok ? res.arrayBuffer() : undefined;
+    });
+  }
+  return null;
+}
+
+async function pufferLaden(key: string, laden: () => Promise<ArrayBuffer | undefined>): Promise<AudioBuffer | null> {
   const vorhanden = puffer.get(key);
   if (vorhanden) return vorhanden;
-  let daten: ArrayBuffer | undefined;
-  if (tier.tonId) {
-    daten = (await holeMedium(tier.tonId))?.daten;
-  } else if (tier.tonDatei) {
-    const res = await fetch(import.meta.env.BASE_URL + tier.tonDatei);
-    if (res.ok) daten = await res.arrayBuffer();
-  }
+  const daten = await laden();
   if (!daten) return null;
   const b = await dekodieren(daten);
   puffer.set(key, b);
