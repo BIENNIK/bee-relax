@@ -18,6 +18,7 @@ import { Karte } from './Karte';
 import { berechneLayout } from './layout';
 import { ElternDruck, Stimmungsbild, Wetter } from './Teile';
 import { NachHause, Start } from './Start';
+import { Pikto } from '../svg/Svg';
 import './kind.css';
 
 const RUHE_BIS_START = 3 * 60 * 1000; // so lange ohne Berührung, dann zurück zum Startbildschirm
@@ -221,7 +222,17 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
     by = sonneSichtbar ? h * 0.03 + sonneGroesse / 2 - bg / 2 : layout.reiheTop - bg * 1.1;
   }
 
-  if (schritte.length === 0) return <>{onZurueck && <NachHause onZurueck={onZurueck} groesse={70} />}</>;
+  if (schritte.length === 0)
+    return (
+      <div className="tafel" style={vorschau ? { width: b, height: h } : undefined}>
+        {onZurueck && !vorschau && <NachHause onZurueck={onZurueck} groesse={70} />}
+        <div className="leer-hinweis">
+          <Pikto id={routine.symbol} className="leer-symbol" />
+          <div>Hier gibt es noch keine Karten.</div>
+          <div className="leer-klein">Im Elternmodus unter „Routinen bearbeiten“ Schritte hinzufügen.</div>
+        </div>
+      </div>
+    );
   return (
     <div className={'tafel' + (allesFertig ? ' alles-fertig' : '')} style={vorschau ? { width: b, height: h } : undefined}>
       {onZurueck && !vorschau && <NachHause onZurueck={onZurueck} groesse={70} />}

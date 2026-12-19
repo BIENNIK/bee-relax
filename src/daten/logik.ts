@@ -75,7 +75,12 @@ export function varianteFuer(config: Config, routine: Routine, datum: Date): Var
 }
 
 export function schritteFuer(config: Config, routine: Routine, tag: Tagesdaten, datum: Date): Schritt[] {
-  return tag.ausnahmen[routine.id] ?? varianteFuer(config, routine, datum).schritte;
+  const ausnahme = tag.ausnahmen[routine.id];
+  if (ausnahme) return ausnahme;
+  const v = varianteFuer(config, routine, datum);
+  if (v.schritte.length) return v.schritte;
+  // Variante für heute ist leer (z. B. nur "Alltag" befüllt): eine Variante mit Karten nehmen
+  return routine.varianten.find((x) => x.schritte.length)?.schritte ?? [];
 }
 
 export const zKey = (routineId: string, schrittId: string) => `${routineId}/${schrittId}`;
