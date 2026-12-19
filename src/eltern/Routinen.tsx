@@ -13,7 +13,7 @@ import { SortableContext, arrayMove, horizontalListSortingStrategy, useSortable 
 import { CSS } from '@dnd-kit/utilities';
 import { useState } from 'react';
 import { datumKey, varianteFuer } from '../daten/logik';
-import { aendereConfig, useConfig } from '../daten/speicher';
+import { aendereConfig, aendereTag, useConfig } from '../daten/speicher';
 import { neueId } from '../daten/start';
 import type { Config, Routine, Schritt, Stimmung } from '../daten/typen';
 import { SchrittSymbol } from '../kind/Bilder';
@@ -21,7 +21,7 @@ import { Tafel } from '../kind/KinderAnsicht';
 import { Pikto } from '../svg/Svg';
 import { holeWetter } from '../wetter/wetter';
 import { SymbolWahl } from './SymbolWahl';
-import { Abschnitt, Hinweis, Knopf, TextFeld, WOCHE, WOCHENTAGE } from './ui';
+import { Abschnitt, Hinweis, Knopf, Schalter, TextFeld, WOCHE, WOCHENTAGE } from './ui';
 
 const STIMMUNGEN: { id: Stimmung; name: string }[] = [
   { id: 'morgen', name: 'Morgen (warmes Gelb)' },
@@ -98,11 +98,22 @@ function RoutineEditor({ routine: r }: { routine: Routine }) {
       const x = c.routinen.find((y) => y.id === r.id);
       if (x) fn(x);
     });
-  const aendereSchritte = (fn: (l: Schritt[]) => void) =>
+  // Standard: eine Änderung gilt für alle Varianten (Alltag + Wochenende), damit nichts „verschwindet“.
+  const [fuerAlle, setFuerAlle] = useState(true);
+  const aendereSchritte = (fn: (l: Schritt[]) => void) => {
     aendere((x) => {
       const v = x.varianten.find((y) => y.id === variante.id);
-      if (v) fn(v.schritte);
+      if (!v) return;
+      fn(v.schritte);
+      if (fuerAlle) for (const w of x.varianten) if (w !== v) w.schritte = JSON.parse(JSON.stringify(v.schritte));
     });
+    // Eine Tages-Ausnahme (aus „Heute/Morgen planen“) würde die Änderung verdecken – also entfernen.
+    const heute = new Date();
+    for (const d of [heute, new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + 1)])
+      aendereTag(datumKey(d), (t) => {
+        delete t.ausnahmen[r.id];
+      });
+  };
 
   const sensoren = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -225,6 +236,13 @@ function RoutineEditor({ routine: r }: { routine: Routine }) {
             />
           </label>
         </div>
+        {r.varianten.length > 1 && (
+          <Schalter
+            label={`Änderungen für alle Varianten übernehmen (${r.varianten.map((v) => v.name).join(' + ')})`}
+            an={fuerAlle}
+            onChange={setFuerAlle}
+          />
+        )}
         <Hinweis>Karten zum Umsortieren kurz festhalten und ziehen. Höchstens 5 Schritte – weniger ist für Kleine besser.</Hinweis>
         <DndContext sensors={sensoren} collisionDetection={closestCenter} onDragEnd={ziehenEnde}>
           <SortableContext items={variante.schritte.map((s) => s.id)} strategy={horizontalListSortingStrategy}>
