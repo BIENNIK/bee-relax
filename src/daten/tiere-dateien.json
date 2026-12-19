@@ -1,1 +1,38 @@
-{}
+{
+  "amsel": {
+    "ton": "tiere/amsel.mp3"
+  },
+  "hund": {
+    "ton": "tiere/hund.mp3"
+  },
+  "esel": {
+    "ton": "tiere/esel.mp3"
+  },
+  "ente": {
+    "ton": "tiere/ente.mp3"
+  },
+  "ziege": {
+    "ton": "tiere/ziege.mp3"
+  },
+  "loewe": {
+    "ton": "tiere/loewe.mp3"
+  },
+  "pinguin": {
+    "ton": "tiere/pinguin.mp3"
+  },
+  "giraffe": {
+    "ton": "tiere/giraffe.mp3"
+  },
+  "schwein": {
+    "ton": "tiere/schwein.mp3"
+  },
+  "seeloewe": {
+    "ton": "tiere/seeloewe.mp3"
+  },
+  "katze": {
+    "ton": "tiere/katze.mp3"
+  },
+  "frosch": {
+    "ton": "tiere/frosch.mp3"
+  }
+}
