@@ -414,8 +414,8 @@ img.tierfoto {
   position: absolute;
   right: 18%;
   top: 9%;
-  width: 22vh;
-  height: 22vh;
+  width: 22vmin;
+  height: 22vmin;
   opacity: 0.9;
 }
 .pause-mond svg {
@@ -426,10 +426,10 @@ img.tierfoto {
   position: absolute;
   left: 50%;
   top: 56%;
-  width: 62vh;
-  height: 46vh;
-  margin-left: -31vh;
-  margin-top: -18vh;
+  width: 62vmin;
+  height: 46vmin;
+  margin-left: -31vmin;
+  margin-top: -18vmin;
 }
 .pause-wolke > svg:first-child {
   position: absolute;
@@ -442,9 +442,9 @@ img.tierfoto {
   position: absolute;
   left: 50%;
   top: -10%;
-  width: 34vh;
-  height: 34vh;
-  margin-left: -17vh;
+  width: 34vmin;
+  height: 34vmin;
+  margin-left: -17vmin;
 }
 
 /* ---------- Versteckte Eltern-Ecke ---------- */
