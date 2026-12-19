@@ -4,6 +4,7 @@ import { F } from './farben';
 
 export type Kategorie =
   | 'Hygiene'
+  | 'Gesundheit'
   | 'Kleidung'
   | 'Essen'
   | 'Rausgehen'
@@ -92,6 +93,33 @@ export const PIKTOS: Pikto[] = [
        <circle cx="38" cy="52" r="3"/><circle cx="48" cy="48" r="3"/><circle cx="58" cy="52" r="3"/>
        <circle cx="48" cy="58" r="3"/>
      </g>`,
+  ),
+
+  // ---------- Gesundheit ----------
+  p(
+    'nasenspray',
+    'Nasenspray',
+    'Gesundheit',
+    `<path d="M52 8 Q60 2 68 8 L70 36 H50 Z" fill="${F.weiss}"/>
+     <rect x="44" y="34" width="32" height="12" rx="4" fill="${F.himmel}"/>
+     <rect x="30" y="46" width="60" height="64" rx="14" fill="${F.himmelHell}"/>
+     <rect x="30" y="66" width="60" height="26" fill="${F.weiss}" stroke-width="4"/>
+     <path d="M60 71 V87 M52 79 H68" fill="none" stroke="${F.rot}" stroke-width="5" stroke-linecap="round"/>
+     <path d="M78 14 l10 -6 M80 22 h12 M78 30 l10 6" fill="none" stroke="${F.himmel}" stroke-width="4" stroke-linecap="round"/>`,
+  ),
+  p(
+    'hustensaft',
+    'Hustensaft',
+    'Gesundheit',
+    `<rect x="18" y="10" width="26" height="12" rx="3" fill="${F.koralle}"/>
+     <rect x="21" y="22" width="20" height="10" fill="#B5652E"/>
+     <path d="M21 32 Q8 40 8 56 V106 Q8 112 14 112 H48 Q54 112 54 106 V56 Q54 40 41 32 Z" fill="#B5652E"/>
+     <rect x="8" y="64" width="46" height="26" fill="${F.weiss}" stroke-width="4"/>
+     <path d="M31 69 V85 M23 77 H39" fill="none" stroke="${F.rot}" stroke-width="5" stroke-linecap="round"/>
+     <path d="M62 96 L92 66" fill="none" stroke-width="8" stroke-linecap="round"/>
+     <path d="M62 96 L92 66" fill="none" stroke="${F.grau}" stroke-width="4" stroke-linecap="round"/>
+     <ellipse cx="100" cy="58" rx="16" ry="11" transform="rotate(-45 100 58)" fill="${F.grau}"/>
+     <ellipse cx="100" cy="58" rx="9" ry="5" transform="rotate(-45 100 58)" fill="${F.koralle}" stroke-width="3"/>`,
   ),
 
   // ---------- Kleidung ----------
@@ -286,6 +314,7 @@ export function piktoName(id: string): string {
 
 export const KATEGORIEN: Kategorie[] = [
   'Hygiene',
+  'Gesundheit',
   'Kleidung',
   'Essen',
   'Rausgehen',
