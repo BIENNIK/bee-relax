@@ -41,6 +41,18 @@ export function KinderAnsicht({ onEltern }: { onEltern: () => void }) {
   }, [jetzt, gewaehltId]);
   // Neuer Tag: wieder beim Startbildschirm beginnen
   useEffect(() => setGewaehltId(null), [datum]);
+  // App wieder geöffnet (iOS startet sie oft nicht neu, sondern holt sie nur nach vorne): zum Startbildschirm
+  useEffect(() => {
+    const f = () => {
+      if (document.visibilityState === 'visible') setGewaehltId(null);
+    };
+    document.addEventListener('visibilitychange', f);
+    window.addEventListener('pageshow', f);
+    return () => {
+      document.removeEventListener('visibilitychange', f);
+      window.removeEventListener('pageshow', f);
+    };
+  }, []);
 
   const beruehrt = () => {
     letzteBeruehrung.current = Date.now();
