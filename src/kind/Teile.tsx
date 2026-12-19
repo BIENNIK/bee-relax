@@ -22,9 +22,19 @@ export function Wetter({ stand, e, hoehe }: { stand: WetterStand | null; e: Eins
   );
 }
 
-export function Stimmungsbild({ stimmung, symbol, groesse }: { stimmung: Stimmung; symbol: string; groesse: number }) {
+export function Stimmungsbild({
+  stimmung,
+  symbol,
+  groesse,
+  links,
+}: {
+  stimmung: Stimmung;
+  symbol: string;
+  groesse: number;
+  links: number;
+}) {
   return (
-    <div className={'stimmungsbild stimmung-' + stimmung} style={{ width: groesse, height: groesse }}>
+    <div className={'stimmungsbild stimmung-' + stimmung} style={{ width: groesse, height: groesse, left: links }}>
       <Pikto id={symbol} />
     </div>
   );

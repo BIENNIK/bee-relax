@@ -71,7 +71,6 @@
 .stimmungsbild {
   position: absolute;
   top: 3vh;
-  left: 66%;
   opacity: 0.9;
   pointer-events: none;
 }

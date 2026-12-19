@@ -11,7 +11,7 @@ import type { Config, Routine, Schritt, Tagesdaten, Tier } from '../daten/typen'
 import { useFenstergroesse, useJetzt } from '../technik/hooks';
 import { spieleAbschluss } from '../technik/ton';
 import { setzeBeschaeftigt } from '../technik/update';
-import { useWetter, type WetterStand } from '../wetter/wetter';
+import { useWetter, wetterBild, type WetterStand } from '../wetter/wetter';
 import { Belohnung } from './Belohnung';
 import { Bienenflug } from './Bienenflug';
 import { Karte } from './Karte';
@@ -108,7 +108,18 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau }: 
     if (e.belohnungAn) setZeige({ schritt: s, tier: tiere[s.id], rect, wiederholung: false });
   };
 
-  // Biene: auf der aktuellen Karte oben rechts, am Ende groß in der Mitte
+  // Kopfzeile: Wetter links, Sonne/Mond rechts daneben – passt sich jeder Bildschirmbreite an,
+  // damit sich nichts überdeckt (auch im Hochformat oder auf dem iPhone).
+  const anzahlKleidung = wetter ? wetterBild(wetter, e).kleidung.length : 0;
+  const randL = b * 0.025;
+  const ecke = 90; // freie Fläche oben rechts für den versteckten Eltern-Zugang
+  const kopf = wetter ? Math.min(h * 0.2, (b - randL - ecke - 20) / (1.32 + 0.69 * anzahlKleidung)) : h * 0.2;
+  const wetterBreite = wetter ? kopf * (1.32 + 0.69 * anzahlKleidung) : 0;
+  const sonneGroesse = h * 0.19;
+  const sonneX = Math.max(b * 0.66, randL + wetterBreite + h * 0.04);
+  const sonneSichtbar = sonneX + sonneGroesse <= b - ecke * 0.5;
+
+  // Biene: auf der aktuellen Karte oben rechts, am Ende groß bei Sonne/Mond (oder in der Mitte)
   const bg = layout.biene;
   let bx: number;
   let by: number;
@@ -118,18 +129,19 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau }: 
     by = k.top - bg * 0.6;
   } else {
     // Am Ende fliegt die Biene zur Sonne / zum Mond und ruht dort
-    bx = b * 0.66 + h * 0.095 - bg / 2;
-    by = h * 0.03 + h * 0.095 - bg / 2;
+    bx = sonneSichtbar ? sonneX + sonneGroesse / 2 - bg / 2 : b / 2 - bg / 2;
+    by = sonneSichtbar ? h * 0.03 + sonneGroesse / 2 - bg / 2 : layout.reiheTop - bg * 1.1;
   }
 
-  const kopf = h * 0.2;
   if (schritte.length === 0) return <Pause />;
   return (
     <div className={'tafel' + (allesFertig ? ' alles-fertig' : '')} style={vorschau ? { width: b, height: h } : undefined}>
-      <div className="kopf" style={{ height: kopf, top: h * 0.04, left: b * 0.025 }}>
+      <div className="kopf" style={{ height: kopf, top: h * 0.04, left: randL }}>
         <Wetter stand={wetter} e={e} hoehe={kopf} />
       </div>
-      <Stimmungsbild stimmung={routine.stimmung} symbol={routine.symbol} groesse={h * 0.19} />
+      {sonneSichtbar && (
+        <Stimmungsbild stimmung={routine.stimmung} symbol={routine.symbol} groesse={sonneGroesse} links={sonneX} />
+      )}
       {schritte.map((s, i) => (
         <Karte
           key={s.id}
