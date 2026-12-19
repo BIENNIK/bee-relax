@@ -42,9 +42,24 @@ export function KinderAnsicht({ onEltern }: { onEltern: () => void }) {
   // Neuer Tag: wieder beim Startbildschirm beginnen
   useEffect(() => setGewaehltId(null), [datum]);
   // App wieder geöffnet (iOS startet sie oft nicht neu, sondern holt sie nur nach vorne): zum Startbildschirm
+  // Dabei gelten alle Karten wieder als offen, mit neu gemischten Tieren.
   useEffect(() => {
+    const frisch = () => {
+      const d = datumKey(new Date());
+      aendereTag(d, (x) => {
+        if (!Object.keys(x.erledigt).some((k) => x.erledigt[k].length)) return;
+        for (const k of Object.keys(x.erledigt)) {
+          if (!x.erledigt[k].length) continue;
+          x.erledigt[k] = [];
+          x.mischung = { ...(x.mischung || {}), [k]: ((x.mischung || {})[k] || 0) + 1 };
+        }
+      });
+    };
+    frisch();
     const f = () => {
-      if (document.visibilityState === 'visible') setGewaehltId(null);
+      if (document.visibilityState !== 'visible') return;
+      setGewaehltId(null);
+      frisch();
     };
     document.addEventListener('visibilitychange', f);
     window.addEventListener('pageshow', f);
