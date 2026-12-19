@@ -41,6 +41,13 @@ export function useFenstergroesse() {
 }
 
 let letzteBeruehrung = 0;
+let langerDruckZeit = 0;
+
+/** Nach einem langen Druck (Elternmodus) soll das Loslassen keine Karte auslösen. */
+export function langerDruckErkannt() {
+  langerDruckZeit = Date.now();
+}
+const nachLangemDruck = () => Date.now() - langerDruckZeit < 1500;
 
 /**
  * Ein einfacher Tipp für die Kinder-Ansicht:
@@ -65,13 +72,14 @@ export function tipp(aktion: (el: HTMLElement) => void) {
       const t = e.changedTouches[0];
       const dx = t.clientX - Number(el.dataset.x || t.clientX);
       const dy = t.clientY - Number(el.dataset.y || t.clientY);
+      if (nachLangemDruck()) return;
       if (Math.abs(dx) < 90 && Math.abs(dy) < 90) aktion(el);
     },
     onTouchCancel(e: React.TouchEvent<HTMLElement>) {
       e.currentTarget.classList.remove('gedrueckt');
     },
     onClick(e: React.MouseEvent<HTMLElement>) {
-      if (Date.now() - letzteBeruehrung < 800) return;
+      if (Date.now() - letzteBeruehrung < 800 || nachLangemDruck()) return;
       aktion(e.currentTarget);
     },
   };

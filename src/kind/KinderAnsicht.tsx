@@ -16,7 +16,7 @@ import { Belohnung } from './Belohnung';
 import { Bienenflug } from './Bienenflug';
 import { Karte } from './Karte';
 import { berechneLayout } from './layout';
-import { ElternEcke, Pause, Stimmungsbild, Wetter } from './Teile';
+import { ElternDruck, Pause, Stimmungsbild, Wetter } from './Teile';
 import './kind.css';
 
 export function KinderAnsicht({ onEltern }: { onEltern: () => void }) {
@@ -29,12 +29,13 @@ export function KinderAnsicht({ onEltern }: { onEltern: () => void }) {
 
   return (
     <div className={'kind stimmung-' + (routine ? routine.stimmung : 'pause')}>
-      {routine ? (
-        <Tafel key={routine.id + datum} config={config} routine={routine} tag={tag} jetzt={jetzt} datum={datum} wetter={wetter} />
-      ) : (
-        <Pause />
-      )}
-      <ElternEcke onOeffnen={onEltern} />
+      <ElternDruck onOeffnen={onEltern}>
+        {routine ? (
+          <Tafel key={routine.id + datum} config={config} routine={routine} tag={tag} jetzt={jetzt} datum={datum} wetter={wetter} />
+        ) : (
+          <Pause />
+        )}
+      </ElternDruck>
     </div>
   );
 }

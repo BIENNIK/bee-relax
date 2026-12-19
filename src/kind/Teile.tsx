@@ -1,5 +1,6 @@
-// Wetterbereich, Pausenbildschirm, Hintergrundstimmung und die versteckte Eltern-Ecke.
-import { useRef, useState } from 'react';
+// Wetterbereich, Pausenbildschirm, Hintergrundstimmung und der Eltern-Zugang (3 s irgendwo drücken).
+import { useEffect, useRef, useState } from 'react';
+import { langerDruckErkannt } from '../technik/hooks';
 import type { Einstellungen, Stimmung } from '../daten/typen';
 import { Biene, Pikto, Svg } from '../svg/Svg';
 import { WETTER } from '../svg/szenen';
@@ -54,36 +55,49 @@ export function Pause() {
   );
 }
 
-/** 3 Sekunden auf die obere rechte Ecke drücken öffnet die Eltern-Abfrage. */
-export function ElternEcke({ onOeffnen }: { onOeffnen: () => void }) {
+/**
+ * 3 Sekunden irgendwo gedrückt halten öffnet die Eltern-Abfrage.
+ * Nach 1 Sekunde wächst unter dem Finger ein Ring, damit man sieht, dass es klappt.
+ * Wer den Finger bewegt oder mit zwei Fingern drückt, bricht ab.
+ */
+export function ElternDruck({ onOeffnen, children }: { onOeffnen: () => void; children: React.ReactNode }) {
   const timer = useRef<number | undefined>(undefined);
-  const [haelt, setHaelt] = useState(false);
-  const start = () => {
+  const start0 = useRef<{ x: number; y: number } | null>(null);
+  const [ring, setRing] = useState<{ x: number; y: number } | null>(null);
+  const stopp = () => {
     clearTimeout(timer.current);
-    setHaelt(true);
+    start0.current = null;
+    setRing(null);
+  };
+  const start = (x: number, y: number) => {
+    clearTimeout(timer.current);
+    start0.current = { x, y };
+    setRing({ x, y });
     timer.current = window.setTimeout(() => {
-      setHaelt(false);
+      langerDruckErkannt();
+      stopp();
       onOeffnen();
     }, 3000);
   };
-  const stopp = () => {
-    clearTimeout(timer.current);
-    setHaelt(false);
+  const bewegt = (x: number, y: number) => {
+    const s = start0.current;
+    if (s && (Math.abs(x - s.x) > 30 || Math.abs(y - s.y) > 30)) stopp();
   };
+  useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <div
-      className={'eltern-ecke' + (haelt ? ' haelt' : '')}
-      onTouchStart={start}
-      onTouchEnd={(e) => {
-        e.preventDefault();
-        stopp();
-      }}
-      onTouchCancel={stopp}
-      onMouseDown={start}
-      onMouseUp={stopp}
+      className="eltern-druck"
+      onTouchStartCapture={(e) => (e.touches.length === 1 ? start(e.touches[0].clientX, e.touches[0].clientY) : stopp())}
+      onTouchMoveCapture={(e) => bewegt(e.touches[0].clientX, e.touches[0].clientY)}
+      onTouchEndCapture={stopp}
+      onTouchCancelCapture={stopp}
+      onMouseDownCapture={(e) => start(e.clientX, e.clientY)}
+      onMouseMoveCapture={(e) => bewegt(e.clientX, e.clientY)}
+      onMouseUpCapture={stopp}
       onMouseLeave={stopp}
     >
-      <div className="eltern-ring" />
+      {children}
+      {ring && <div className="eltern-ring" style={{ left: ring.x - 40, top: ring.y - 40 }} />}
     </div>
   );
 }
