@@ -234,13 +234,22 @@ function BelohnungUndTon() {
         <input type="range" className="regler" min={3} max={12} step={1} value={e.belohnungSekunden}
           onChange={(ev) => setzeE((x) => (x.belohnungSekunden = Number(ev.target.value)))} />
       </label>
+      <Schalter label="Wenn alles erledigt ist, von vorne beginnen" an={e.neustartSekunden > 0}
+        onChange={(an) => setzeE((x) => (x.neustartSekunden = an ? 30 : 0))} />
+      {e.neustartSekunden > 0 && (
+        <label className="regler-zeile">
+          <span>Neu starten nach: {e.neustartSekunden} Sekunden</span>
+          <input type="range" className="regler" min={10} max={120} step={5} value={e.neustartSekunden}
+            onChange={(ev) => setzeE((x) => (x.neustartSekunden = Number(ev.target.value)))} />
+        </label>
+      )}
       <Schalter label="Lautlos" an={e.stumm} onChange={(an) => setzeE((x) => (x.stumm = an))} />
       <label className="regler-zeile">
         <span>Lautstärke</span>
         <input type="range" className="regler" min={0.05} max={1} step={0.05} value={e.lautstaerke}
           onChange={(ev) => setzeE((x) => (x.lautstaerke = Number(ev.target.value)))} />
       </label>
-      <Hinweis>Ohne Belohnung dreht sich die Karte nur um und leuchtet sanft.</Hinweis>
+      <Hinweis>Ohne Belohnung dreht sich die Karte nur um und wird grün. Beim Neustart kommen neue Tiere hinter die Karten.</Hinweis>
     </Abschnitt>
   );
 }

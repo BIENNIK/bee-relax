@@ -109,6 +109,7 @@ export function startConfig(): Config {
       lautstaerke: 0.5,
       belohnungAn: true,
       belohnungSekunden: 7,
+      neustartSekunden: 30,
       ort: { name: 'Brüggen', lat: 51.24, lon: 6.18 },
       kaltUnter: 8,
       warmAb: 22,

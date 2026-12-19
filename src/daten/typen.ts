@@ -53,6 +53,8 @@ export interface Einstellungen {
   lautstaerke: number; // 0..1
   belohnungAn: boolean;
   belohnungSekunden: number;
+  /** Sind alle Karten erledigt, nach so vielen Sekunden von vorne beginnen (0 = nie) */
+  neustartSekunden: number;
   ort: { name: string; lat: number; lon: number };
   kaltUnter: number; // °C
   warmAb: number; // °C

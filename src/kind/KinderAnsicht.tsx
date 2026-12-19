@@ -91,6 +91,19 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau }: 
     }
   }, [allesFertig, e]);
 
+  // Alles erledigt: nach einer Weile von vorne beginnen, mit neu gemischten Tieren.
+  const neustart = e.neustartSekunden;
+  useEffect(() => {
+    if (!allesFertig || vorschau || !neustart) return;
+    const t = setTimeout(() => {
+      aendereTag(datum, (x) => {
+        x.erledigt[routine.id] = [];
+        x.mischung = { ...(x.mischung || {}), [routine.id]: ((x.mischung || {})[routine.id] || 0) + 1 };
+      });
+    }, neustart * 1000);
+    return () => clearTimeout(t);
+  }, [allesFertig, vorschau, neustart, datum, routine.id]);
+
   const tippen = (s: Schritt, karte: HTMLElement) => {
     if (zeige || vorschau) return;
     const istErledigt = erledigt.indexOf(s.id) >= 0;
