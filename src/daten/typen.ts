@@ -59,6 +59,8 @@ export interface Einstellungen {
   zahnTimerSekunden: number;
   /** Während des Timers das Zahnputzlied spielen */
   zahnLied: boolean;
+  /** Eigenes Zahnputzlied (Datei im Gerätespeicher), sonst die Spieluhr-Melodie */
+  zahnLiedId?: string;
   ort: { name: string; lat: number; lon: number };
   kaltUnter: number; // °C
   warmAb: number; // °C

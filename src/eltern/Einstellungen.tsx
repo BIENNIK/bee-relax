@@ -8,7 +8,7 @@ import { neueId } from '../daten/start';
 import type { Einstellungen as E, Tier } from '../daten/typen';
 import { PersonFoto, TierBild } from '../kind/Bilder';
 import { useJetzt } from '../technik/hooks';
-import { spielePuffer, spieleTier, tonCacheLeeren } from '../technik/ton';
+import { spielePuffer, spieleTier, starteLied, tonCacheLeeren, tonPruefen } from '../technik/ton';
 import { useWetter, wetterBild, wetterPruefen } from '../wetter/wetter';
 import { aufnahmeStarten, bildLaden, bildSpeichern, dateiWaehlen, tonSpeichern, type Aufnahme } from './bilder';
 import { Zuschnitt } from './Zuschnitt';
@@ -253,6 +253,7 @@ function BelohnungUndTon() {
               onChange={(ev) => setzeE((x) => (x.zahnTimerSekunden = Number(ev.target.value)))} />
           </label>
           <Schalter label="Zahnputzlied dazu spielen" an={e.zahnLied} onChange={(an) => setzeE((x) => (x.zahnLied = an))} />
+          {e.zahnLied && <EigenesLied e={e} />}
         </>
       )}
       <Schalter label="Lautlos" an={e.stumm} onChange={(an) => setzeE((x) => (x.stumm = an))} />
@@ -386,5 +387,62 @@ function Sicherung() {
       {meldung && <p className="etikett gruen">{meldung}</p>}
       <Hinweis>Version {__APP_VERSION__}</Hinweis>
     </Abschnitt>
+  );
+}
+
+/** Eigenes Zahnputzlied wählen: bleibt nur auf diesem Gerät gespeichert. */
+function EigenesLied({ e }: { e: E }) {
+  const [laeuft, setLaeuft] = useState<(() => void) | null>(null);
+  const [fehler, setFehler] = useState('');
+  const waehlen = async () => {
+    setFehler('');
+    const f = await dateiWaehlen('audio/*,.mp3,.m4a,.wav,.aac');
+    if (!f) return;
+    const id = await tonSpeichern(f);
+    const m = await holeMedium(id);
+    if (!m || !(await tonPruefen(m.daten))) {
+      loescheMedium(id);
+      setFehler('Diese Datei lässt sich leider nicht abspielen. Am besten eine MP3-Datei nehmen.');
+      return;
+    }
+    if (e.zahnLiedId) loescheMedium(e.zahnLiedId);
+    setzeE((x) => (x.zahnLiedId = id));
+  };
+  const probe = () => {
+    if (laeuft) {
+      laeuft();
+      setLaeuft(null);
+      return;
+    }
+    const stopp = starteLied({ ...e, stumm: false });
+    setLaeuft(() => stopp);
+    window.setTimeout(() => {
+      stopp();
+      setLaeuft(null);
+    }, 15000);
+  };
+  return (
+    <div>
+      <div className="knopf-reihe">
+        <Knopf onClick={waehlen}>{e.zahnLiedId ? 'Anderes Lied wählen' : 'Eigenes Lied wählen'}</Knopf>
+        <Knopf art="leise" onClick={probe}>{laeuft ? 'Stopp' : 'Probehören'}</Knopf>
+        {e.zahnLiedId && (
+          <Knopf
+            art="leise"
+            onClick={() => {
+              if (e.zahnLiedId) loescheMedium(e.zahnLiedId);
+              setzeE((x) => delete x.zahnLiedId);
+            }}
+          >
+            Spieluhr-Melodie nehmen
+          </Knopf>
+        )}
+      </div>
+      {fehler && <Hinweis>{fehler}</Hinweis>}
+      <Hinweis>
+        {e.zahnLiedId ? 'Ein eigenes Lied ist gewählt.' : 'Gerade läuft die eingebaute Spieluhr-Melodie.'} Ein eigenes Lied
+        bleibt nur auf diesem Gerät, es wird nirgends veröffentlicht. Es läuft in Schleife, solange der Timer läuft.
+      </Hinweis>
+    </div>
   );
 }

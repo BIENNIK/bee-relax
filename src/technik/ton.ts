@@ -204,10 +204,59 @@ function spieluhrTon(c: AudioContext, ziel: AudioNode, midi: number, t: number, 
   }
 }
 
-/** Startet das Zahnputzlied. Gibt eine Funktion zum Stoppen zurück. */
+/** Prüft, ob sich eine Tondatei abspielen lässt. */
+export function tonPruefen(daten: ArrayBuffer): Promise<boolean> {
+  return dekodieren(daten).then(
+    () => true,
+    () => false,
+  );
+}
+
+/** Startet das Zahnputzlied (eigenes Lied in Schleife, sonst Spieluhr). Gibt eine Stopp-Funktion zurück. */
 export function starteLied(e: Einstellungen): () => void {
   const c = kontext();
   if (!c || e.stumm) return () => undefined;
+  if (!e.zahnLiedId) return spieluhr(c, e);
+  let gestoppt = false;
+  let stopp: () => void = () => undefined;
+  if (c.state !== 'running') c.resume().catch(() => undefined);
+  holeMedium(e.zahnLiedId)
+    .then((m) => (m ? dekodieren(m.daten) : Promise.reject(new Error('fehlt'))))
+    .then((b) => {
+      if (gestoppt) return;
+      const g = c.createGain();
+      g.gain.value = Math.max(0.05, Math.min(1, e.lautstaerke));
+      g.connect(c.destination);
+      const q = c.createBufferSource();
+      q.buffer = b;
+      q.loop = true;
+      q.connect(g);
+      q.start(0);
+      stopp = () => {
+        const t = c.currentTime;
+        g.gain.setValueAtTime(g.gain.value, t);
+        g.gain.linearRampToValueAtTime(0, t + 0.4);
+        window.setTimeout(() => {
+          try {
+            q.stop();
+          } catch {
+            /* schon gestoppt */
+          }
+          g.disconnect();
+        }, 500);
+      };
+    })
+    .catch(() => {
+      // Eigenes Lied nicht lesbar: Spieluhr spielen
+      if (!gestoppt) stopp = spieluhr(c, e);
+    });
+  return () => {
+    gestoppt = true;
+    stopp();
+  };
+}
+
+function spieluhr(c: AudioContext, e: Einstellungen): () => void {
   if (c.state !== 'running') c.resume().catch(() => undefined);
   const haupt = c.createGain();
   haupt.gain.value = Math.max(0.05, Math.min(1, e.lautstaerke)) * 0.45;
