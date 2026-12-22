@@ -95,6 +95,22 @@ export const PIKTOS: Pikto[] = [
      </g>`,
   ),
 
+  p(
+    'waschlappen',
+    'Waschlappen',
+    'Hygiene',
+    `<g transform="rotate(-8 60 64)">
+      <rect x="18" y="22" width="80" height="84" rx="10" fill="${F.himmelHell}"/>
+      <rect x="18" y="22" width="80" height="84" rx="10" fill="none" stroke="${F.himmel}" stroke-width="5" transform="translate(0 0)" style="stroke-dasharray:6 6"/>
+      <rect x="18" y="22" width="80" height="84" rx="10" fill="none"/>
+      <path d="M18 84 H98" fill="none" stroke="${F.himmel}" stroke-width="8"/>
+      <path d="M18 94 H98" fill="none" stroke="${F.himmel}" stroke-width="4"/>
+      <path d="M54 22 Q58 8 66 12 Q72 16 66 22" fill="none" stroke-width="4"/>
+    </g>
+    <circle cx="96" cy="26" r="9" fill="${F.weiss}"/><circle cx="108" cy="42" r="6" fill="${F.weiss}"/><circle cx="88" cy="10" r="5" fill="${F.weiss}"/>
+    ${tropfen(14, 104, 0.8)}`,
+  ),
+
   // ---------- Gesundheit ----------
   p(
     'nasenspray',

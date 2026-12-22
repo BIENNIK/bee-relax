@@ -15,11 +15,21 @@ function ladeConfig(): Config {
     if (!roh) return basis;
     const gespeichert = JSON.parse(roh) as Partial<Config>;
     // Einmalig: neu mitgelieferte Tiere zu einer älteren Einstellung hinzufügen.
-    if ((gespeichert.version ?? 1) < CONFIG_VERSION && gespeichert.tiere) {
+    const v = gespeichert.version ?? 1;
+    if (v < 2 && gespeichert.tiere) {
       const da = new Set(gespeichert.tiere.map((t) => t.art ?? t.id));
       gespeichert.tiere = [...gespeichert.tiere, ...START_TIERE.filter((t) => !da.has(t.art ?? t.id))];
-      gespeichert.version = CONFIG_VERSION;
     }
+    // Einmalig: Waschlappen in der Abendroutine direkt nach dem Zähneputzen
+    if (v < 3 && gespeichert.routinen) {
+      const abend = gespeichert.routinen.find((r) => r.id === 'abend');
+      for (const va of abend?.varianten ?? []) {
+        if (va.schritte.some((x) => x.symbol === 'waschlappen')) continue;
+        const z = va.schritte.findIndex((x) => x.symbol === 'zahnbuerste');
+        va.schritte.splice(z < 0 ? va.schritte.length : z + 1, 0, { id: 'a6', symbol: 'waschlappen', titel: 'Waschen' });
+      }
+    }
+    if (v < CONFIG_VERSION) gespeichert.version = CONFIG_VERSION;
     // Neue Felder aus späteren Versionen ergänzen, ohne Gespeichertes zu überschreiben.
     return {
       ...basis,
@@ -33,6 +43,13 @@ function ladeConfig(): Config {
 }
 
 let config: Config = ladeConfig();
+// Wurde eine ältere Einstellung ergänzt, gleich speichern (sonst käme Gelöschtes wieder)
+try {
+  const roh = localStorage.getItem(CONFIG_KEY);
+  if (roh && (JSON.parse(roh) as Partial<Config>).version !== config.version) localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+} catch {
+  /* Speicher voll oder gesperrt: nächstes Mal wieder */
+}
 const tage = new Map<string, Tagesdaten>();
 const hoerer = new Set<() => void>();
 let stand = 0;

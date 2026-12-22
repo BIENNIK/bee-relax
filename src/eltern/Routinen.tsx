@@ -243,7 +243,7 @@ function RoutineEditor({ routine: r }: { routine: Routine }) {
             onChange={setFuerAlle}
           />
         )}
-        <Hinweis>Karten zum Umsortieren kurz festhalten und ziehen. Höchstens 5 Schritte – weniger ist für Kleine besser.</Hinweis>
+        <Hinweis>Karten zum Umsortieren kurz festhalten und ziehen. Höchstens 6 Schritte – weniger ist für Kleine besser.</Hinweis>
         <DndContext sensors={sensoren} collisionDetection={closestCenter} onDragEnd={ziehenEnde}>
           <SortableContext items={variante.schritte.map((s) => s.id)} strategy={horizontalListSortingStrategy}>
             <div className="schritt-reihe">
@@ -257,7 +257,7 @@ function RoutineEditor({ routine: r }: { routine: Routine }) {
                   onLoeschen={() => aendereSchritte((l) => l.splice(i, 1))}
                 />
               ))}
-              {variante.schritte.length < 5 && (
+              {variante.schritte.length < 6 && (
                 <button type="button" className="schritt-neu" onClick={() => setSymbolFuer('neu')}>
                   + Schritt
                 </button>

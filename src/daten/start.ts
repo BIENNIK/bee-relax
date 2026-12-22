@@ -62,7 +62,7 @@ export const START_TIERE: Tier[] = [
 ];
 
 /** Version der Grundeinstellungen. Steigt, wenn neue mitgelieferte Tiere dazukommen. */
-export const CONFIG_VERSION = 2;
+export const CONFIG_VERSION = 3;
 
 export function startConfig(): Config {
   const routinen = [
@@ -80,6 +80,7 @@ export function startConfig(): Config {
       s('a1', 'teller', 'Abendessen'),
       s('a2', 'schlafanzug', 'Schlafanzug'),
       s('a3', 'zahnbuerste', 'Zähneputzen'),
+      s('a6', 'waschlappen', 'Waschen'),
       s('a4', 'buch', 'Buch'),
       s('a5', 'bett', 'Bett'),
     ]),

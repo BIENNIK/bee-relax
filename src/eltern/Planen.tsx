@@ -187,7 +187,7 @@ function RoutinePlan({
       </div>
       <div className="knopf-reihe">
         <Knopf onClick={alsStandard}>Mama/Papa als Standard für jeden {WOCHENTAGE_LANG[wt]} merken</Knopf>
-        <Knopf art="leise" disabled={schritte.length >= 5} onClick={() => setSymbolFuer('neu')}>
+        <Knopf art="leise" disabled={schritte.length >= 6} onClick={() => setSymbolFuer('neu')}>
           + Schritt nur für diesen Tag
         </Knopf>
         {ausnahme && (
