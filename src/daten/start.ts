@@ -110,6 +110,8 @@ export function startConfig(): Config {
       belohnungAn: true,
       belohnungSekunden: 7,
       neustartSekunden: 30,
+      zahnTimerSekunden: 120,
+      zahnLied: true,
       ort: { name: 'Brüggen', lat: 51.24, lon: 6.18 },
       kaltUnter: 8,
       warmAb: 22,

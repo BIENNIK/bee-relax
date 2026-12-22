@@ -17,6 +17,9 @@ interface Props {
   tier?: Tier;
   person?: Person;
   onTipp: (karte: HTMLElement) => void;
+  /** Wird gerade verschoben: um so viele Pixel waagerecht versetzt */
+  ziehDx?: number;
+  onZiehStart?: (x: number, y: number) => void;
 }
 
 
@@ -30,6 +33,7 @@ export function Karte(p: Props) {
   if (p.erledigt) klassen.push('erledigt');
   if (p.schritt.besonders) klassen.push('besonders');
   if (p.versteckt) klassen.push('versteckt');
+  if (p.ziehDx !== undefined) klassen.push('zieht');
 
   return (
     <div
@@ -42,7 +46,17 @@ export function Karte(p: Props) {
     >
       <div
         className="karten-halter"
-        style={{ left: (m.slot - m.w) / 2, top: m.top - p.reiheTop, width: m.w, height: m.h }}
+        style={{
+          left: (m.slot - m.w) / 2,
+          top: m.top - p.reiheTop,
+          width: m.w,
+          height: m.h,
+          ...(p.ziehDx !== undefined
+            ? { WebkitTransform: `translateX(${p.ziehDx}px) scale(1.08)`, transform: `translateX(${p.ziehDx}px) scale(1.08)` }
+            : {}),
+        }}
+        onTouchStart={(e) => e.touches.length === 1 && p.onZiehStart?.(e.touches[0].clientX, e.touches[0].clientY)}
+        onMouseDown={(e) => p.onZiehStart?.(e.clientX, e.clientY)}
       >
         <div className="karte">
           <div className={'flipper' + (p.erledigt ? ' umgedreht' : '')}>

@@ -47,7 +47,13 @@ let langerDruckZeit = 0;
 export function langerDruckErkannt() {
   langerDruckZeit = Date.now();
 }
-const nachLangemDruck = () => Date.now() - langerDruckZeit < 1500;
+let gesperrt = false;
+/** Während eine Karte verschoben wird, zählt Loslassen nicht als Tipp. */
+export function tippSperren(an: boolean) {
+  if (an) gesperrt = true;
+  else window.setTimeout(() => (gesperrt = false), 80);
+}
+const nachLangemDruck = () => gesperrt || Date.now() - langerDruckZeit < 1500;
 
 /**
  * Ein einfacher Tipp für die Kinder-Ansicht:

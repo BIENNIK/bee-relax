@@ -7,6 +7,10 @@ let updateBereit = false;
 let beschaeftigt = false;
 let einspielen: ((reload?: boolean) => Promise<void>) | null = null;
 
+export function istBeschaeftigt() {
+  return beschaeftigt;
+}
+
 export function updatesEinrichten() {
   if (!('serviceWorker' in navigator)) return;
   einspielen = registerSW({

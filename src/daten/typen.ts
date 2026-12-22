@@ -55,6 +55,10 @@ export interface Einstellungen {
   belohnungSekunden: number;
   /** Sind alle Karten erledigt, nach so vielen Sekunden von vorne beginnen (0 = nie) */
   neustartSekunden: number;
+  /** Zahnputz-Timer beim Zähneputzen (Sekunden, 0 = aus) */
+  zahnTimerSekunden: number;
+  /** Während des Timers das Zahnputzlied spielen */
+  zahnLied: boolean;
   ort: { name: string; lat: number; lon: number };
   kaltUnter: number; // °C
   warmAb: number; // °C

@@ -6,11 +6,11 @@ import {
   schritteFuer,
   tierZuordnung,
 } from '../daten/logik';
-import { aendereTag, useConfig, useTag } from '../daten/speicher';
+import { aendereConfig, aendereTag, useConfig, useTag } from '../daten/speicher';
 import type { Config, Routine, Schritt, Tagesdaten, Tier } from '../daten/typen';
-import { useFenstergroesse, useJetzt } from '../technik/hooks';
+import { tippSperren, useFenstergroesse, useJetzt } from '../technik/hooks';
 import { spieleAbschluss, tiereVorladen } from '../technik/ton';
-import { setzeBeschaeftigt } from '../technik/update';
+import { istBeschaeftigt, setzeBeschaeftigt } from '../technik/update';
 import { useWetter, wetterBild, type WetterStand } from '../wetter/wetter';
 import { Belohnung } from './Belohnung';
 import { Bienenflug } from './Bienenflug';
@@ -18,6 +18,7 @@ import { Karte } from './Karte';
 import { berechneLayout } from './layout';
 import { ElternDruck, Stimmungsbild, Wetter } from './Teile';
 import { NachHause, Start } from './Start';
+import { PutzTimer } from './PutzTimer';
 import { Pikto } from '../svg/Svg';
 import './kind.css';
 
@@ -38,7 +39,7 @@ export function KinderAnsicht({ onEltern }: { onEltern: () => void }) {
 
   // Lange nichts berührt: wieder zum Startbildschirm
   useEffect(() => {
-    if (gewaehltId && Date.now() - letzteBeruehrung.current > RUHE_BIS_START) setGewaehltId(null);
+    if (gewaehltId && !istBeschaeftigt() && Date.now() - letzteBeruehrung.current > RUHE_BIS_START) setGewaehltId(null);
   }, [jetzt, gewaehltId]);
   // Neuer Tag: wieder beim Startbildschirm beginnen
   useEffect(() => setGewaehltId(null), [datum]);
@@ -132,16 +133,120 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
     if (!vorschau) tiereVorladen(Object.values(tiere).filter((t): t is Tier => !!t));
   }, [tiere, vorschau]);
   const geradeFertig = useRef(false);
+  const [putzen, setPutzen] = useState<{ schritt: Schritt; rect: Zeige['rect'] } | null>(null);
+
+  // ---- Karten verschieben: lange drücken (½ s), dann ziehen ----
+  const [reihenfolge, setReihenfolge] = useState<string[] | null>(null);
+  const [zieh, setZieh] = useState<{ id: string; x: number } | null>(null);
+  const druck = useRef<{ id: string; x0: number; y0: number; timer: number; aktiv: boolean } | null>(null);
+  const reihenfolgeRef = useRef<string[] | null>(null);
+  const angezeigt = reihenfolge
+    ? (reihenfolge.map((id) => schritte.find((s) => s.id === id)).filter(Boolean) as Schritt[])
+    : schritte;
 
   // Während die Belohnung läuft, bleibt alles (Biene, große Karte) wie vor dem Tipp.
   const sichtbarErledigt = zeige && !zeige.wiederholung ? erledigt.filter((id) => id !== zeige.schritt.id) : erledigt;
-  const aktuell = schritte.findIndex((s) => sichtbarErledigt.indexOf(s.id) < 0);
-  const allesFertig = schritte.length > 0 && aktuell < 0;
-  const layout = berechneLayout(b, h, schritte.length, aktuell);
+  const aktuell = angezeigt.findIndex((s) => sichtbarErledigt.indexOf(s.id) < 0);
+  const allesFertig = angezeigt.length > 0 && aktuell < 0;
+  const layout = berechneLayout(b, h, angezeigt.length, aktuell);
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
 
   useEffect(() => {
-    setzeBeschaeftigt(!!zeige);
-  }, [zeige]);
+    setzeBeschaeftigt(!!zeige || !!putzen);
+  }, [zeige, putzen]);
+
+  // Neue Reihenfolge dauerhaft speichern (in allen Varianten bzw. in der Tagesplanung)
+  const ordnen = (l: Schritt[], ids: string[]) => {
+    const pos = (s: Schritt) => (ids.indexOf(s.id) < 0 ? 999 : ids.indexOf(s.id));
+    return l.slice().sort((x, y) => pos(x) - pos(y));
+  };
+  const speichern = useRef<(ids: string[]) => void>(() => undefined);
+  speichern.current = (ids: string[]) => {
+    if (ids.join() === schritte.map((s) => s.id).join()) return;
+    if (tag.ausnahmen[routine.id]) {
+      aendereTag(datum, (t) => {
+        t.ausnahmen[routine.id] = ordnen(t.ausnahmen[routine.id], ids);
+      });
+    } else {
+      aendereConfig((c) => {
+        const r = c.routinen.find((x) => x.id === routine.id);
+        if (r) for (const v of r.varianten) v.schritte = ordnen(v.schritte, ids);
+      });
+    }
+  };
+  const ziehStart = (id: string, x: number, y: number) => {
+    if (zeige || putzen || vorschau) return;
+    if (druck.current) clearTimeout(druck.current.timer);
+    const ids = angezeigt.map((s) => s.id);
+    const d = {
+      id,
+      x0: x,
+      y0: y,
+      aktiv: false,
+      timer: window.setTimeout(() => {
+        d.aktiv = true;
+        tippSperren(true);
+        reihenfolgeRef.current = ids;
+        setReihenfolge(ids);
+        setZieh({ id, x });
+      }, 500),
+    };
+    druck.current = d;
+  };
+  useEffect(() => {
+    const bewegen = (x: number, y: number) => {
+      const d = druck.current;
+      if (!d) return;
+      if (!d.aktiv) {
+        if (Math.abs(x - d.x0) > 15 || Math.abs(y - d.y0) > 15) {
+          clearTimeout(d.timer);
+          druck.current = null;
+        }
+        return;
+      }
+      setZieh({ id: d.id, x });
+      const ids = reihenfolgeRef.current;
+      const k = layoutRef.current.karten;
+      if (!ids || !k.length) return;
+      let ziel = k.findIndex((m) => x >= m.x && x < m.x + m.slot);
+      if (ziel < 0) ziel = x < k[0].x ? 0 : k.length - 1;
+      const von = ids.indexOf(d.id);
+      if (ziel !== von) {
+        const neu = ids.slice();
+        neu.splice(von, 1);
+        neu.splice(ziel, 0, d.id);
+        reihenfolgeRef.current = neu;
+        setReihenfolge(neu);
+      }
+    };
+    const ende = () => {
+      const d = druck.current;
+      druck.current = null;
+      if (!d) return;
+      clearTimeout(d.timer);
+      if (!d.aktiv) return;
+      if (reihenfolgeRef.current) speichern.current(reihenfolgeRef.current);
+      reihenfolgeRef.current = null;
+      setReihenfolge(null);
+      setZieh(null);
+      tippSperren(false);
+    };
+    const tm = (e: TouchEvent) => e.touches[0] && bewegen(e.touches[0].clientX, e.touches[0].clientY);
+    const mm = (e: MouseEvent) => bewegen(e.clientX, e.clientY);
+    document.addEventListener('touchmove', tm);
+    document.addEventListener('mousemove', mm);
+    document.addEventListener('touchend', ende);
+    document.addEventListener('touchcancel', ende);
+    document.addEventListener('mouseup', ende);
+    return () => {
+      document.removeEventListener('touchmove', tm);
+      document.removeEventListener('mousemove', mm);
+      document.removeEventListener('touchend', ende);
+      document.removeEventListener('touchcancel', ende);
+      document.removeEventListener('mouseup', ende);
+    };
+  }, []);
 
   useEffect(() => {
     if (allesFertig && geradeFertig.current) {
@@ -168,7 +273,7 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
   }, [allesFertig, vorschau, neustart, datum, routine.id]);
 
   const tippen = (s: Schritt, karte: HTMLElement) => {
-    if (zeige || vorschau) return;
+    if (zeige || putzen || vorschau) return;
     const istErledigt = erledigt.indexOf(s.id) >= 0;
     const r = karte.getBoundingClientRect();
     const rect = { left: r.left, top: r.top, width: r.width, height: r.height };
@@ -176,6 +281,15 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
       if (e.belohnungAn) setZeige({ schritt: s, tier: tiere[s.id], rect, wiederholung: true });
       return;
     }
+    // Zähneputzen: erst der Timer mit Lied, danach das Tier
+    if (s.symbol === 'zahnbuerste' && e.zahnTimerSekunden > 0) {
+      setPutzen({ schritt: s, rect });
+      return;
+    }
+    erledigen(s, rect);
+  };
+
+  const erledigen = (s: Schritt, rect: Zeige['rect']) => {
     const nochOffen = schritte.filter((x) => x.id !== s.id && erledigt.indexOf(x.id) < 0).length;
     if (nochOffen === 0) geradeFertig.current = true;
     aendereTag(datum, (t) => {
@@ -231,11 +345,13 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
       {sonneSichtbar && (
         <Stimmungsbild stimmung={routine.stimmung} symbol={routine.symbol} groesse={sonneGroesse} links={sonneX} />
       )}
-      {schritte.map((s, i) => (
+      {angezeigt.map((s, i) => (
         <Karte
           key={s.id}
           schritt={s}
           mass={layout.karten[i]}
+          ziehDx={zieh && zieh.id === s.id ? zieh.x - (layout.karten[i].x + layout.karten[i].slot / 2) : undefined}
+          onZiehStart={(x, y) => ziehStart(s.id, x, y)}
           reiheTop={layout.reiheTop}
           reiheHoehe={layout.reiheHoehe}
           aktuell={i === aktuell}
@@ -247,8 +363,21 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
           onTipp={(karte) => tippen(s, karte)}
         />
       ))}
-      {schritte.length > 0 && (
-        <Bienenflug x={bx} y={by} groesse={bg} ziel={aktuell >= 0 ? schritte[aktuell].id : 'fertig'} />
+      {angezeigt.length > 0 && (
+        <Bienenflug x={bx} y={by} groesse={bg} ziel={aktuell >= 0 ? angezeigt[aktuell].id : 'fertig'} />
+      )}
+      {putzen && (
+        <PutzTimer
+          sekunden={e.zahnTimerSekunden}
+          einstellungen={e}
+          symbol={putzen.schritt.symbol}
+          onFertig={() => {
+            const p = putzen;
+            setPutzen(null);
+            erledigen(p.schritt, p.rect);
+          }}
+          onAbbruch={() => setPutzen(null)}
+        />
       )}
       {zeige && (
         <Belohnung

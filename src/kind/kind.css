@@ -604,3 +604,107 @@ img.tierfoto {
   margin-top: 8px;
   opacity: 0.75;
 }
+
+/* ---------- Zahnputz-Timer ---------- */
+.putz {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 50;
+  background: rgba(255, 248, 234, 0.97);
+}
+.putz-mitte {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 70vmin;
+  height: 70vmin;
+  margin-left: -35vmin;
+  margin-top: -35vmin;
+}
+.putz-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.putz-ring circle {
+  -webkit-transition: stroke-dashoffset 0.25s linear;
+  transition: stroke-dashoffset 0.25s linear;
+}
+.putz-buerste {
+  position: absolute;
+  left: 22%;
+  top: 22%;
+  width: 56%;
+  height: 56%;
+  -webkit-animation: schrubben 0.5s ease-in-out infinite alternate;
+  animation: schrubben 0.5s ease-in-out infinite alternate;
+}
+@-webkit-keyframes schrubben {
+  from { -webkit-transform: translateX(-7%) rotate(-6deg); }
+  to { -webkit-transform: translateX(7%) rotate(6deg); }
+}
+@keyframes schrubben {
+  from { transform: translateX(-7%) rotate(-6deg); }
+  to { transform: translateX(7%) rotate(6deg); }
+}
+.putz-biene {
+  position: absolute;
+  right: -6%;
+  top: -10%;
+  width: 30%;
+  height: 30%;
+  -webkit-animation: tanzen 0.9s ease-in-out infinite;
+  animation: tanzen 0.9s ease-in-out infinite;
+}
+@-webkit-keyframes tanzen {
+  0%, 100% { -webkit-transform: translateY(0) rotate(-10deg); }
+  50% { -webkit-transform: translateY(-18%) rotate(10deg); }
+}
+@keyframes tanzen {
+  0%, 100% { transform: translateY(0) rotate(-10deg); }
+  50% { transform: translateY(-18%) rotate(10deg); }
+}
+.putz-zeit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4%;
+  text-align: center;
+  font-size: 5vmin;
+  font-weight: 700;
+  color: rgba(61, 43, 31, 0.45);
+}
+.putz-abbruch {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 56px;
+  height: 56px;
+  line-height: 56px;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 26px;
+  color: rgba(61, 43, 31, 0.5);
+  background: rgba(255, 255, 255, 0.8);
+  border: 2px solid #ecdcb8;
+}
+
+/* ---------- Karten verschieben ---------- */
+.kartenplatz.zieht {
+  z-index: 30;
+  -webkit-transition: none;
+  transition: none;
+}
+.kartenplatz.zieht .karten-halter {
+  -webkit-transition: none;
+  transition: none;
+}
+.kartenplatz.zieht .karte {
+  -webkit-filter: drop-shadow(0 2vh 2.5vh rgba(80, 50, 10, 0.35));
+  filter: drop-shadow(0 2vh 2.5vh rgba(80, 50, 10, 0.35));
+}

@@ -243,6 +243,18 @@ function BelohnungUndTon() {
             onChange={(ev) => setzeE((x) => (x.neustartSekunden = Number(ev.target.value)))} />
         </label>
       )}
+      <Schalter label="Zahnputz-Timer beim Zähneputzen" an={e.zahnTimerSekunden > 0}
+        onChange={(an) => setzeE((x) => (x.zahnTimerSekunden = an ? 120 : 0))} />
+      {e.zahnTimerSekunden > 0 && (
+        <>
+          <label className="regler-zeile">
+            <span>Putzzeit: {Math.floor(e.zahnTimerSekunden / 60)}:{String(e.zahnTimerSekunden % 60).padStart(2, '0')} Minuten</span>
+            <input type="range" className="regler" min={30} max={180} step={15} value={e.zahnTimerSekunden}
+              onChange={(ev) => setzeE((x) => (x.zahnTimerSekunden = Number(ev.target.value)))} />
+          </label>
+          <Schalter label="Zahnputzlied dazu spielen" an={e.zahnLied} onChange={(an) => setzeE((x) => (x.zahnLied = an))} />
+        </>
+      )}
       <Schalter label="Lautlos" an={e.stumm} onChange={(an) => setzeE((x) => (x.stumm = an))} />
       <label className="regler-zeile">
         <span>Lautstärke</span>

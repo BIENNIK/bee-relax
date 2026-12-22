@@ -166,3 +166,80 @@ export function spieleAbschluss(e: Einstellungen) {
 export function spielePuffer(daten: ArrayBuffer, e: Einstellungen) {
   return dekodieren(daten).then((b) => abspielen(b, Math.max(0.05, e.lautstaerke)));
 }
+
+// ---------- Zahnputzlied: eine eigene, fröhliche Spieluhr-Melodie (läuft in Schleife) ----------
+
+type Note = [number, number]; // MIDI-Tonhöhe (0 = Pause), Dauer in Schlägen
+const LIED: Note[] = [
+  [67, 1], [64, 1], [67, 1], [64, 1], [72, 1], [71, 1], [69, 2],
+  [65, 1], [69, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 2],
+  [64, 0.5], [64, 0.5], [67, 1], [67, 0.5], [67, 0.5], [72, 1], [71, 1], [69, 1], [67, 2],
+  [65, 1], [64, 1], [62, 1], [67, 1], [60, 3], [0, 1],
+  [72, 1], [72, 1], [71, 1], [69, 1], [67, 1], [64, 1], [67, 2],
+  [69, 1], [69, 1], [67, 1], [65, 1], [64, 1], [62, 1], [64, 2],
+  [60, 1], [64, 1], [67, 1], [72, 1], [71, 1], [67, 1], [69, 2],
+  [67, 1], [65, 1], [64, 1], [62, 1], [60, 3], [0, 1],
+];
+// Begleitung: ein tiefer Ton pro Takt (4 Schläge)
+const BASS = [48, 53, 48, 43, 48, 53, 48, 43, 48, 53, 45, 43, 48, 53, 43, 48];
+const SCHLAG = 60 / 132; // Sekunden pro Schlag
+
+function spieluhrTon(c: AudioContext, ziel: AudioNode, midi: number, t: number, dauer: number, laut: number) {
+  const f = 440 * Math.pow(2, (midi - 69) / 12);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(laut, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.35, dauer * 1.1));
+  g.connect(ziel);
+  for (const [mult, anteil] of [[1, 1], [2, 0.25], [3, 0.08]]) {
+    const o = c.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f * mult;
+    const og = c.createGain();
+    og.gain.value = anteil;
+    o.connect(og);
+    og.connect(g);
+    o.start(t);
+    o.stop(t + Math.max(0.4, dauer * 1.2));
+  }
+}
+
+/** Startet das Zahnputzlied. Gibt eine Funktion zum Stoppen zurück. */
+export function starteLied(e: Einstellungen): () => void {
+  const c = kontext();
+  if (!c || e.stumm) return () => undefined;
+  if (c.state !== 'running') c.resume().catch(() => undefined);
+  const haupt = c.createGain();
+  haupt.gain.value = Math.max(0.05, Math.min(1, e.lautstaerke)) * 0.45;
+  haupt.connect(c.destination);
+  let index = 0;
+  let schlag = 0; // Schläge seit Liedanfang (über Wiederholungen hinweg)
+  const start = c.currentTime + 0.1;
+  let naechsterBass = 0;
+  const planen = () => {
+    const bis = c.currentTime + 0.4;
+    while (start + schlag * SCHLAG < bis) {
+      const [midi, dauer] = LIED[index];
+      const t = start + schlag * SCHLAG;
+      if (midi) spieluhrTon(c, haupt, midi, t, dauer * SCHLAG, 0.5);
+      while (naechsterBass * 4 <= schlag) {
+        const takt = naechsterBass % BASS.length;
+        spieluhrTon(c, haupt, BASS[takt], start + naechsterBass * 4 * SCHLAG, 4 * SCHLAG, 0.22);
+        naechsterBass++;
+      }
+      schlag += dauer;
+      index = (index + 1) % LIED.length;
+      if (index === 0) naechsterBass = Math.ceil(schlag / 4); // Takte bleiben im Lied-Raster
+    }
+  };
+  planen();
+  const takt = window.setInterval(planen, 100);
+  return () => {
+    window.clearInterval(takt);
+    const jetzt = c.currentTime;
+    haupt.gain.cancelScheduledValues(jetzt);
+    haupt.gain.setValueAtTime(haupt.gain.value, jetzt);
+    haupt.gain.linearRampToValueAtTime(0, jetzt + 0.3);
+    window.setTimeout(() => haupt.disconnect(), 500);
+  };
+}
