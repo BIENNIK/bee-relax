@@ -434,13 +434,13 @@ function EigenesLied({ e }: { e: E }) {
               setzeE((x) => delete x.zahnLiedId);
             }}
           >
-            Spieluhr-Melodie nehmen
+            Eingebautes Lied nehmen
           </Knopf>
         )}
       </div>
       {fehler && <Hinweis>{fehler}</Hinweis>}
       <Hinweis>
-        {e.zahnLiedId ? 'Ein eigenes Lied ist gewählt.' : 'Gerade läuft die eingebaute Spieluhr-Melodie.'} Ein eigenes Lied
+        {e.zahnLiedId ? 'Ein eigenes Lied ist gewählt.' : 'Gerade läuft das eingebaute Zahnputzlied (ZZB).'} Ein eigenes Lied
         bleibt nur auf diesem Gerät, es wird nirgends veröffentlicht. Es läuft in Schleife, solange der Timer läuft.
       </Hinweis>
     </div>

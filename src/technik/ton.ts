@@ -12,15 +12,6 @@ function kontext(): Ctx | null {
   const W = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
   const K = W.AudioContext || W.webkitAudioContext;
   if (!K) return null;
-  // iPhone: ohne das schaltet der Lautlos-Schalter die Töne stumm (ab iOS 16.4)
-  const sitzung = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
-  if (sitzung) {
-    try {
-      sitzung.type = 'playback';
-    } catch {
-      /* ältere Geräte: egal */
-    }
-  }
   ctx = new K();
   return ctx;
 }
@@ -64,10 +55,13 @@ async function tierPuffer(tier: Tier): Promise<AudioBuffer | null> {
   return null;
 }
 
+// Vorab geladene Rohdaten (nur heruntergeladen, noch nicht dekodiert)
+const roh = new Map<string, Promise<ArrayBuffer | undefined>>();
+
 async function pufferLaden(key: string, laden: () => Promise<ArrayBuffer | undefined>): Promise<AudioBuffer | null> {
   const vorhanden = puffer.get(key);
   if (vorhanden) return vorhanden;
-  const daten = await laden();
+  const daten = await (roh.get(key) ?? laden());
   if (!daten) return null;
   const b = await dekodieren(daten);
   puffer.set(key, b);
@@ -75,8 +69,19 @@ async function pufferLaden(key: string, laden: () => Promise<ArrayBuffer | undef
 }
 
 /** Geräusche schon vorher laden, damit sie beim Tippen sofort kommen. */
+// Nur die Dateien holen – die Ton-Maschine startet erst mit dem ersten Tipp (wichtig fürs iPhone).
 export function tiereVorladen(tiere: Tier[]) {
-  for (const t of tiere) tierPuffer(t).catch(() => undefined);
+  for (const t of tiere) {
+    if (t.tonDatei && !roh.has('datei:' + t.tonDatei)) {
+      const datei = t.tonDatei;
+      roh.set(
+        'datei:' + datei,
+        fetch(import.meta.env.BASE_URL + datei)
+          .then((r) => (r.ok ? r.arrayBuffer() : undefined))
+          .catch(() => undefined),
+      );
+    }
+  }
 }
 
 export function tonCacheLeeren() {
@@ -216,12 +221,15 @@ export function tonPruefen(daten: ArrayBuffer): Promise<boolean> {
 export function starteLied(e: Einstellungen): () => void {
   const c = kontext();
   if (!c || e.stumm) return () => undefined;
-  if (!e.zahnLiedId) return spieluhr(c, e);
   let gestoppt = false;
   let stopp: () => void = () => undefined;
   if (c.state !== 'running') c.resume().catch(() => undefined);
-  holeMedium(e.zahnLiedId)
-    .then((m) => (m ? dekodieren(m.daten) : Promise.reject(new Error('fehlt'))))
+  // Eigenes Lied (nur auf diesem Gerät) oder das mitgelieferte Zahnputzlied
+  const laden: Promise<ArrayBuffer | undefined> = e.zahnLiedId
+    ? holeMedium(e.zahnLiedId).then((m) => m?.daten)
+    : fetch(import.meta.env.BASE_URL + 'zahnputzlied.mp3').then((r) => (r.ok ? r.arrayBuffer() : undefined));
+  laden
+    .then((d) => (d ? dekodieren(d) : Promise.reject(new Error('fehlt'))))
     .then((b) => {
       if (gestoppt) return;
       const g = c.createGain();
@@ -247,7 +255,7 @@ export function starteLied(e: Einstellungen): () => void {
       };
     })
     .catch(() => {
-      // Eigenes Lied nicht lesbar: Spieluhr spielen
+      // Lied nicht lesbar: Spieluhr-Melodie spielen
       if (!gestoppt) stopp = spieluhr(c, e);
     });
   return () => {
