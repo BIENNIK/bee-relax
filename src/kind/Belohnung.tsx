@@ -20,8 +20,9 @@ export function Belohnung({ schritt, tier, rect, wiederholung, einstellungen, on
   const B = window.innerWidth;
   const H = window.innerHeight;
   // Zielgröße: groß in der Mitte, im Kartenformat
-  const th = H * 0.8;
-  const tw = Math.min(B * 0.6, th * 0.95);
+  // Fast quadratisch, damit das Tier auch im Hochformat (iPhone) ganz zu sehen ist
+  const tw = Math.min(B * 0.85, H * 0.8 * 0.95);
+  const th = tw / 0.95;
   const tl = (B - tw) / 2;
   const tt = (H - th) / 2;
 
@@ -30,7 +31,7 @@ export function Belohnung({ schritt, tier, rect, wiederholung, einstellungen, on
     const timer: number[] = [];
     // Zwei Frames warten, damit der Browser die Startposition sicher gezeichnet hat
     requestAnimationFrame(() => requestAnimationFrame(() => setPhase('gross')));
-    if (!wiederholung) timer.push(window.setTimeout(() => spieleTier(tier, einstellungen), 750));
+    timer.push(window.setTimeout(() => spieleTier(tier, einstellungen), wiederholung ? 400 : 750));
     timer.push(window.setTimeout(() => setPhase('zurueck'), 1000 + dauer));
     timer.push(window.setTimeout(onEnde, 1000 + dauer + 1000));
     return () => timer.forEach(clearTimeout);

@@ -12,6 +12,15 @@ function kontext(): Ctx | null {
   const W = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
   const K = W.AudioContext || W.webkitAudioContext;
   if (!K) return null;
+  // iPhone: ohne das schaltet der Lautlos-Schalter die Töne stumm (ab iOS 16.4)
+  const sitzung = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (sitzung) {
+    try {
+      sitzung.type = 'playback';
+    } catch {
+      /* ältere Geräte: egal */
+    }
+  }
   ctx = new K();
   return ctx;
 }
@@ -63,6 +72,11 @@ async function pufferLaden(key: string, laden: () => Promise<ArrayBuffer | undef
   const b = await dekodieren(daten);
   puffer.set(key, b);
   return b;
+}
+
+/** Geräusche schon vorher laden, damit sie beim Tippen sofort kommen. */
+export function tiereVorladen(tiere: Tier[]) {
+  for (const t of tiere) tierPuffer(t).catch(() => undefined);
 }
 
 export function tonCacheLeeren() {

@@ -9,7 +9,7 @@ import {
 import { aendereTag, useConfig, useTag } from '../daten/speicher';
 import type { Config, Routine, Schritt, Tagesdaten, Tier } from '../daten/typen';
 import { useFenstergroesse, useJetzt } from '../technik/hooks';
-import { spieleAbschluss } from '../technik/ton';
+import { spieleAbschluss, tiereVorladen } from '../technik/ton';
 import { setzeBeschaeftigt } from '../technik/update';
 import { useWetter, wetterBild, type WetterStand } from '../wetter/wetter';
 import { Belohnung } from './Belohnung';
@@ -43,24 +43,10 @@ export function KinderAnsicht({ onEltern }: { onEltern: () => void }) {
   // Neuer Tag: wieder beim Startbildschirm beginnen
   useEffect(() => setGewaehltId(null), [datum]);
   // App wieder geöffnet (iOS startet sie oft nicht neu, sondern holt sie nur nach vorne): zum Startbildschirm
-  // Dabei gelten alle Karten wieder als offen, mit neu gemischten Tieren.
   useEffect(() => {
-    const frisch = () => {
-      const d = datumKey(new Date());
-      aendereTag(d, (x) => {
-        if (!Object.keys(x.erledigt).some((k) => x.erledigt[k].length)) return;
-        for (const k of Object.keys(x.erledigt)) {
-          if (!x.erledigt[k].length) continue;
-          x.erledigt[k] = [];
-          x.mischung = { ...(x.mischung || {}), [k]: ((x.mischung || {})[k] || 0) + 1 };
-        }
-      });
-    };
-    frisch();
     const f = () => {
       if (document.visibilityState !== 'visible') return;
       setGewaehltId(null);
-      frisch();
     };
     document.addEventListener('visibilitychange', f);
     window.addEventListener('pageshow', f);
@@ -142,6 +128,9 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
     [config.tiere, routine.id, schritte.map((s) => s.id).join(','), datum, mischung],
   );
   const [zeige, setZeige] = useState<Zeige | null>(null);
+  useEffect(() => {
+    if (!vorschau) tiereVorladen(Object.values(tiere).filter((t): t is Tier => !!t));
+  }, [tiere, vorschau]);
   const geradeFertig = useRef(false);
 
   // Während die Belohnung läuft, bleibt alles (Biene, große Karte) wie vor dem Tipp.
