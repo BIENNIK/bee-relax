@@ -16,8 +16,31 @@ function kontext(): Ctx | null {
   return ctx;
 }
 
+// iPhone: Solange der Lautlos-Schalter an ist, sind Web-Audio-Töne stumm. Spielt aber ein (stilles)
+// <audio>-Element, behandelt iOS die Seite als Medienwiedergabe – dann sind die Töne zu hören.
+let stille: HTMLAudioElement | null = null;
+function stilleAbspielen() {
+  try {
+    if (!stille) {
+      stille = document.createElement('audio');
+      stille.setAttribute('x-webkit-airplay', 'deny');
+      stille.setAttribute('playsinline', '');
+      stille.preload = 'auto';
+      stille.loop = true;
+      stille.src = import.meta.env.BASE_URL + 'stille.mp3';
+    }
+    if (stille.paused) {
+      const r = stille.play();
+      if (r && typeof r.catch === 'function') r.catch(() => undefined);
+    }
+  } catch {
+    /* egal: dann eben ohne */
+  }
+}
+
 /** Bei jedem Tipp aufrufen: entsperrt den Ton auf iOS. */
 export function tonEntsperren() {
+  stilleAbspielen();
   const c = kontext();
   if (!c) return;
   if (c.state !== 'running') c.resume().catch(() => undefined);

@@ -43,6 +43,24 @@ function ladeConfig(): Config {
 }
 
 let config: Config = ladeConfig();
+// Einmalig (Wunsch vom 24.12.): heutige Abendkarten auf allen Geräten wieder offen
+try {
+  if (!localStorage.getItem('bienchen.einmal.abend-zurueck-1')) {
+    localStorage.setItem('bienchen.einmal.abend-zurueck-1', '1');
+    const d = new Date();
+    const key = `bienchen.tag.${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const t = localStorage.getItem(key);
+    if (t) {
+      const tag = JSON.parse(t) as Tagesdaten;
+      if (tag.erledigt && tag.erledigt.abend) {
+        tag.erledigt.abend = [];
+        localStorage.setItem(key, JSON.stringify(tag));
+      }
+    }
+  }
+} catch {
+  /* egal */
+}
 // Wurde eine ältere Einstellung ergänzt, gleich speichern (sonst käme Gelöschtes wieder)
 try {
   const roh = localStorage.getItem(CONFIG_KEY);
