@@ -91,5 +91,7 @@ export interface Tagesdaten {
   /** Von Hand gewählte Routine oder Pause, gilt bis "bis" (Zeitstempel) */
   /** routineId -> wie oft die Tiere neu gemischt wurden (beim Zurücksetzen aller Karten) */
   mischung?: Record<string, number>;
+  /** routineId -> schrittId -> Tier, das beim Erledigen gezogen wurde */
+  tiere?: Record<string, Record<string, string>>;
   manuell?: { modus: 'routine' | 'pause'; routineId?: string; bis: number };
 }

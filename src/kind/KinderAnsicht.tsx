@@ -7,6 +7,7 @@ import {
   tierZuordnung,
 } from '../daten/logik';
 import { aendereConfig, aendereTag, useConfig, useTag } from '../daten/speicher';
+import { naechstesTier } from '../daten/tierwahl';
 import type { Config, Routine, Schritt, Tagesdaten, Tier } from '../daten/typen';
 import { tippSperren, useFenstergroesse, useJetzt } from '../technik/hooks';
 import { spieleAbschluss, tiereVorladen } from '../technik/ton';
@@ -128,10 +129,16 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [config.tiere, routine.id, schritte.map((s) => s.id).join(','), datum, mischung],
   );
+  // Erledigte Karten zeigen das Tier, das beim Antippen gezogen wurde
+  const gezogen = tag.tiere?.[routine.id] ?? {};
+  const tierFuer = (id: string): Tier | undefined => {
+    const tid = erledigt.indexOf(id) >= 0 ? gezogen[id] : undefined;
+    return (tid && config.tiere.find((t) => t.id === tid)) || tiere[id];
+  };
   const [zeige, setZeige] = useState<Zeige | null>(null);
   useEffect(() => {
-    if (!vorschau) tiereVorladen(Object.values(tiere).filter((t): t is Tier => !!t));
-  }, [tiere, vorschau]);
+    if (!vorschau) tiereVorladen(config.tiere.filter((t) => t.aktiv));
+  }, [config.tiere, vorschau]);
   const geradeFertig = useRef(false);
   const [putzen, setPutzen] = useState<{ schritt: Schritt; rect: Zeige['rect'] } | null>(null);
 
@@ -278,7 +285,7 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
     const r = karte.getBoundingClientRect();
     const rect = { left: r.left, top: r.top, width: r.width, height: r.height };
     if (istErledigt) {
-      if (e.belohnungAn) setZeige({ schritt: s, tier: tiere[s.id], rect, wiederholung: true });
+      if (e.belohnungAn) setZeige({ schritt: s, tier: tierFuer(s.id), rect, wiederholung: true });
       return;
     }
     // Zähneputzen: erst der Timer mit Lied, danach das Tier
@@ -292,12 +299,16 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
   const erledigen = (s: Schritt, rect: Zeige['rect']) => {
     const nochOffen = schritte.filter((x) => x.id !== s.id && erledigt.indexOf(x.id) < 0).length;
     if (nochOffen === 0) geradeFertig.current = true;
+    // Neues Tier ziehen – nicht eines, das gerade auf einer anderen erledigten Karte liegt
+    const besetzt = erledigt.filter((id) => id !== s.id).map((id) => tierFuer(id)?.id ?? '');
+    const tier = naechstesTier(config, besetzt) ?? tiere[s.id];
     aendereTag(datum, (t) => {
       const liste = t.erledigt[routine.id] ?? [];
       if (liste.indexOf(s.id) < 0) liste.push(s.id);
       t.erledigt[routine.id] = liste;
+      if (tier) t.tiere = { ...(t.tiere || {}), [routine.id]: { ...((t.tiere || {})[routine.id] || {}), [s.id]: tier.id } };
     });
-    if (e.belohnungAn) setZeige({ schritt: s, tier: tiere[s.id], rect, wiederholung: false });
+    if (e.belohnungAn) setZeige({ schritt: s, tier, rect, wiederholung: false });
   };
 
   // Kopfzeile: Wetter links, Sonne/Mond rechts daneben – passt sich jeder Bildschirmbreite an,
@@ -358,7 +369,7 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
           erledigt={erledigt.indexOf(s.id) >= 0}
           versteckt={!!zeige && zeige.schritt.id === s.id}
           mitTier={e.belohnungAn}
-          tier={tiere[s.id]}
+          tier={tierFuer(s.id)}
           person={personFuer(config, tag, routine.id, s.id, i, jetzt)}
           onTipp={(karte) => tippen(s, karte)}
         />
