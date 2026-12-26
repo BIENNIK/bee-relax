@@ -151,3 +151,10 @@ Nützliche Befehle:
 - **Lizenzen:** Alle Piktogramme, die Biene und die Platzhalter-Tiere sind für dieses Projekt selbst gezeichnet.
   Tierfotos/-töne: siehe `public/tiere/QUELLEN.md`. Wetterdaten: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
   Zahnputzlied (`public/zahnputzlied.mp3`): Zahnputzsong der ZZB, [zzb.de](https://www.zzb.de) – laut Projektinhaber GEMA-frei.
+
+## Extra: Wichtel-Greifer
+
+Kleines Losspiel zum Wichteln, unabhängig vom Routine-Board: `public/wichteln/`, veröffentlicht unter
+<https://BIENNIK.github.io/bee-relax/wichteln/>. Auf dem iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm".
+Die Namen stehen in `public/wichteln/index.html` in der Zeile `const NAMES`. Bei Änderungen an der Seite in
+`sw.js` die Nummer im Cache-Namen erhöhen.
