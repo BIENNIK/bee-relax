@@ -1,5 +1,5 @@
 // Netz zuerst, sonst aus dem Speicher: So läuft das Spiel auch offline.
-const CACHE = 'wichteln-1';
+const CACHE = 'wichteln-2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'manifest.json', 'icon-180.png', 'icon-512.png'])).then(() => self.skipWaiting()));
 });
