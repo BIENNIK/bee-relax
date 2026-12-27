@@ -17,11 +17,13 @@ interface Props {
   b: number;
   h: number;
   onWahl: (r: Routine) => void;
+  onSpielen: () => void;
 }
 
-export function Start({ config, tag, jetzt, wetter, vorschlag, b, h, onWahl }: Props) {
+export function Start({ config, tag, jetzt, wetter, vorschlag, b, h, onWahl, onSpielen }: Props) {
   const routinen = config.routinen;
-  const n = Math.max(1, routinen.length);
+  const spielen = config.einstellungen.lernen !== false;
+  const n = Math.max(1, routinen.length + (spielen ? 1 : 0));
   const kopf = Math.min(h * 0.16, b * 0.09);
   // Hochformat (iPhone): Kacheln untereinander, sonst nebeneinander
   const hoch = h > b * 1.2;
@@ -71,6 +73,20 @@ export function Start({ config, tag, jetzt, wetter, vorschlag, b, h, onWahl }: P
           </div>
         );
       })}
+      {spielen &&
+        (() => {
+          const i = routinen.length;
+          const x = hoch ? (b - w) / 2 : rand + slot * i + (slot - w) / 2;
+          const y = hoch ? obenFrei + slot * i + (slot - kh) / 2 : top;
+          return (
+            <div className="start-kachel start-spielen" style={{ left: x, top: y, width: w, height: kh }} {...tipp(() => onSpielen())}>
+              <Pikto id="ball" className="start-symbol" />
+              <div className="start-name" style={{ fontSize: Math.max(16, w * 0.11) }}>
+                Spielen
+              </div>
+            </div>
+          );
+        })()}
     </div>
   );
 }

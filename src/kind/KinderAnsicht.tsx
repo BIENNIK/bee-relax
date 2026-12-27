@@ -18,11 +18,13 @@ import { Bienenflug } from './Bienenflug';
 import { Karte } from './Karte';
 import { berechneLayout } from './layout';
 import { ElternDruck, Stimmungsbild, Wetter } from './Teile';
+import { Lernen } from './Lernen';
 import { NachHause, Start } from './Start';
 import { PutzTimer } from './PutzTimer';
 import { Pikto } from '../svg/Svg';
 import './kind.css';
 
+const SPIELEN = '__spielen';
 const RUHE_BIS_START = 3 * 60 * 1000; // so lange ohne Berührung, dann zurück zum Startbildschirm
 
 export function KinderAnsicht({ onEltern }: { onEltern: () => void }) {
@@ -66,7 +68,9 @@ export function KinderAnsicht({ onEltern }: { onEltern: () => void }) {
   return (
     <div className={'kind stimmung-' + stimmung} onTouchStartCapture={beruehrt} onMouseDownCapture={beruehrt}>
       <ElternDruck onOeffnen={onEltern}>
-        {gewaehlt ? (
+        {gewaehltId === SPIELEN ? (
+          <Lernen config={config} b={b} h={h} onZurueck={() => setGewaehltId(null)} />
+        ) : gewaehlt ? (
           <Tafel
             key={gewaehlt.id + datum}
             config={config}
@@ -89,6 +93,10 @@ export function KinderAnsicht({ onEltern }: { onEltern: () => void }) {
             onWahl={(r) => {
               beruehrt();
               setGewaehltId(r.id);
+            }}
+            onSpielen={() => {
+              beruehrt();
+              setGewaehltId(SPIELEN);
             }}
           />
         )}

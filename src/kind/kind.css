@@ -708,3 +708,189 @@ img.tierfoto {
   -webkit-filter: drop-shadow(0 2vh 2.5vh rgba(80, 50, 10, 0.35));
   filter: drop-shadow(0 2vh 2.5vh rgba(80, 50, 10, 0.35));
 }
+
+/* ---------- Spielen & Lernen ---------- */
+.start-spielen {
+  background: #eef6ff;
+  border-color: #b9d6f2;
+}
+.lernen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: #eef6ff;
+}
+.lern-kachel {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 4vmin;
+  background: #fffdf8;
+  border: 0.8vmin solid #b9d6f2;
+  box-shadow: 0 1vmin 2.6vmin rgba(40, 80, 140, 0.15);
+  text-align: center;
+  -webkit-transition: -webkit-transform 0.15s ease;
+  transition: transform 0.15s ease;
+}
+.lern-kachel.gedrueckt,
+.lern-tier.gedrueckt,
+.lern-zaehlbiene.gedrueckt,
+.lern-sprecher.gedrueckt {
+  -webkit-transform: scale(0.94);
+  transform: scale(0.94);
+}
+.lern-kachel-bild {
+  position: relative;
+  width: 70%;
+  height: 66%;
+  margin: 9% auto 0;
+  border-radius: 3vmin;
+  overflow: hidden;
+}
+.lern-kachel-bild .tierfoto,
+.lern-tier .tierfoto {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lern-frage {
+  position: absolute;
+  right: 4%;
+  top: 0;
+  font-size: 9vmin;
+  font-weight: 800;
+  color: #f5b82e;
+  text-shadow: 0 0.4vmin 0 #3d2b1f;
+}
+.lern-bienen {
+  overflow: visible;
+}
+.lern-mini-biene {
+  display: inline-block;
+  width: 32%;
+  height: 50%;
+  margin-top: 22%;
+}
+.lern-kachel-name {
+  font-weight: 700;
+  color: #3d2b1f;
+  margin-top: 3%;
+}
+.lern-sprecher {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 1.6vmin;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.6vmin solid #b9d6f2;
+  box-shadow: 0 0.8vmin 2vmin rgba(40, 80, 140, 0.18);
+}
+.lern-sprecher svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lern-biene {
+  position: absolute;
+  pointer-events: none;
+  -webkit-animation: schweben 2.4s ease-in-out infinite;
+  animation: schweben 2.4s ease-in-out infinite;
+}
+.lern-biene.jubelt {
+  -webkit-animation: jubeln 0.5s ease-in-out infinite alternate;
+  animation: jubeln 0.5s ease-in-out infinite alternate;
+}
+@-webkit-keyframes jubeln {
+  from { -webkit-transform: translateY(0) rotate(-10deg); }
+  to { -webkit-transform: translateY(-14%) rotate(10deg); }
+}
+@keyframes jubeln {
+  from { transform: translateY(0) rotate(-10deg); }
+  to { transform: translateY(-14%) rotate(10deg); }
+}
+.lern-tier {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 4vmin;
+  background: #fff;
+  border: 0.8vmin solid #ecdcb8;
+  box-shadow: 0 1vmin 2.6vmin rgba(120, 80, 10, 0.14);
+  overflow: visible;
+  -webkit-transition: -webkit-transform 0.25s ease, opacity 0.3s ease;
+  transition: transform 0.25s ease, opacity 0.3s ease;
+}
+.lern-tier > .tierfoto,
+.lern-tier > img.tierfoto {
+  border-radius: 3.2vmin;
+  overflow: hidden;
+}
+.lern-tier.richtig {
+  border-color: #7bc67e;
+  background: #e2f4dc;
+  -webkit-transform: scale(1.08);
+  transform: scale(1.08);
+}
+.lern-tier.blass {
+  opacity: 0.35;
+}
+.lern-tier.wackelt {
+  -webkit-animation: wackeln 0.35s ease-in-out 2;
+  animation: wackeln 0.35s ease-in-out 2;
+}
+@-webkit-keyframes wackeln {
+  0%, 100% { -webkit-transform: translateX(0); }
+  25% { -webkit-transform: translateX(-4%) rotate(-3deg); }
+  75% { -webkit-transform: translateX(4%) rotate(3deg); }
+}
+@keyframes wackeln {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4%) rotate(-3deg); }
+  75% { transform: translateX(4%) rotate(3deg); }
+}
+.lern-zahl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: 800;
+  color: #3d2b1f;
+  pointer-events: none;
+  -webkit-transition: -webkit-transform 0.3s ease;
+  transition: transform 0.3s ease;
+}
+.lern-zahl.gross {
+  color: #3f9a43;
+  -webkit-transform: scale(1.3);
+  transform: scale(1.3);
+}
+.lern-zaehlbiene {
+  position: absolute;
+  -webkit-transition: -webkit-transform 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.lern-zaehlbiene svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lern-zaehlbiene.gezaehlt svg {
+  opacity: 0.55;
+}
+.lern-zaehlbiene.tanzt {
+  -webkit-animation: jubeln 0.45s ease-in-out infinite alternate;
+  animation: jubeln 0.45s ease-in-out infinite alternate;
+}
+.lern-nummer {
+  position: absolute;
+  right: 0;
+  top: 0;
+  border-radius: 50%;
+  background: #7bc67e;
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+}

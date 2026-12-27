@@ -61,6 +61,10 @@ export interface Einstellungen {
   zahnLied: boolean;
   /** Eigenes Zahnputzlied (Datei im Gerätespeicher), sonst die Spieluhr-Melodie */
   zahnLiedId?: string;
+  /** Nach dem Tiergeräusch das englische Wort sagen (Standard: an) */
+  englisch?: boolean;
+  /** Kachel „Spielen" mit Lernspielen auf dem Startbildschirm (Standard: an) */
+  lernen?: boolean;
   ort: { name: string; lat: number; lon: number };
   kaltUnter: number; // °C
   warmAb: number; // °C

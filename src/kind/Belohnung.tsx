@@ -1,6 +1,8 @@
 // Die Karte dreht sich wie eine Memory-Karte um und zeigt groß ein Tier.
 import { useEffect, useState } from 'react';
 import type { Einstellungen, Schritt, Tier } from '../daten/typen';
+import { englisch } from '../daten/englisch';
+import { sprich } from '../technik/sprache';
 import { spieleTier } from '../technik/ton';
 import { SchrittSymbol, TierBild } from './Bilder';
 
@@ -32,6 +34,10 @@ export function Belohnung({ schritt, tier, rect, wiederholung, einstellungen, on
     // Zwei Frames warten, damit der Browser die Startposition sicher gezeichnet hat
     requestAnimationFrame(() => requestAnimationFrame(() => setPhase('gross')));
     timer.push(window.setTimeout(() => spieleTier(tier, einstellungen), wiederholung ? 400 : 750));
+    // Danach das Tier auf Englisch: „Dog!"
+    const wort = englisch(tier);
+    if (wort && einstellungen.englisch !== false)
+      timer.push(window.setTimeout(() => sprich(wort + '!', 'en-US', einstellungen), wiederholung ? 2300 : 2900));
     timer.push(window.setTimeout(() => setPhase('zurueck'), 1000 + dauer));
     timer.push(window.setTimeout(onEnde, 1000 + dauer + 1000));
     return () => timer.forEach(clearTimeout);

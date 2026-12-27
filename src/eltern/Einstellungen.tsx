@@ -254,6 +254,20 @@ function BelohnungUndTon() {
           </label>
           <Schalter label="Zahnputzlied dazu spielen" an={e.zahnLied} onChange={(an) => setzeE((x) => (x.zahnLied = an))} />
           {e.zahnLied && <EigenesLied e={e} />}
+          <Schalter
+            label="Tiere auf Englisch sagen (nach dem Tiergeräusch)"
+            an={e.englisch !== false}
+            onChange={(an) => setzeE((x) => (x.englisch = an))}
+          />
+          <Schalter
+            label="Kachel „Spielen“ auf dem Startbildschirm"
+            an={e.lernen !== false}
+            onChange={(an) => setzeE((x) => (x.lernen = an))}
+          />
+          <Hinweis>
+            „Spielen“ hat zwei kurze Lernspiele: Tiere auf Englisch finden („Where is the dog?“) und Bienen zählen. Die Stimme
+            kommt von der Sprachausgabe des Geräts. Am meisten lernt Ihr Kind, wenn Sie mitspielen und die Wörter nachsprechen.
+          </Hinweis>
         </>
       )}
       <Schalter label="Lautlos" an={e.stumm} onChange={(an) => setzeE((x) => (x.stumm = an))} />

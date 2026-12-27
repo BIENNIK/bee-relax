@@ -147,6 +147,9 @@ Nützliche Befehle:
   sonst eine Tondatei wählen.
 - **Zeitfenster:** Morgen 6:00–10:00, Mittag 11:30–14:30, Abend 17:30–20:30 (im Elternmodus änderbar).
   Außerhalb schläft die Biene. „Von Hand gewählt" gilt bis zum nächsten Zeitfenster.
+- **Spielen & Lernen:** Kachel „Spielen“ auf dem Startbildschirm mit zwei kurzen Spielen: „Where is the …?“
+  (Tiere auf Englisch finden, 2 bis 4 Tiere zur Auswahl je nach Treffsicherheit) und Bienen zählen (erst bis 3, dann bis 5).
+  Nach jedem Tiergeräusch sagt die App das englische Wort. Stimme: Sprachausgabe des Geräts, ohne Internet.
 - **Tageswechsel** um Mitternacht: Erledigt-Status, Tagesausnahmen und Tageszuteilung gelten nur für ihren Tag.
 - **Lizenzen:** Alle Piktogramme, die Biene und die Platzhalter-Tiere sind für dieses Projekt selbst gezeichnet.
   Tierfotos/-töne: siehe `public/tiere/QUELLEN.md`. Wetterdaten: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
