@@ -27,6 +27,8 @@ export function updatesEinrichten() {
       // Beim Öffnen der App und danach stündlich nach einer neuen Version schauen
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') pruefen();
+        // Beste Gelegenheit zum Einspielen: die App liegt gerade im Hintergrund
+        else if (updateBereit && !beschaeftigt) versucheUpdate();
       });
       setInterval(pruefen, 60 * 60 * 1000);
     },
@@ -35,7 +37,8 @@ export function updatesEinrichten() {
 
 export function setzeBeschaeftigt(b: boolean) {
   beschaeftigt = b;
-  if (!b) setTimeout(versucheUpdate, 500);
+  // Nicht direkt nach dem Elternmodus neu laden – das wirkte auf dem iPhone wie ein Hänger
+  if (!b) setTimeout(versucheUpdate, 60000);
 }
 
 export function versucheUpdate() {

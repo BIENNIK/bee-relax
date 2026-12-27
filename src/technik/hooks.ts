@@ -53,6 +53,10 @@ export function tippSperren(an: boolean) {
   if (an) gesperrt = true;
   else window.setTimeout(() => (gesperrt = false), 80);
 }
+/** Beim Wechsel in den Elternmodus und zurück: alle Sperren lösen. */
+export function tippFreigeben() {
+  gesperrt = false;
+}
 const nachLangemDruck = () => gesperrt || Date.now() - langerDruckZeit < 1500;
 
 /**

@@ -810,3 +810,54 @@ img.mini-symbol {
 .tor-taste:active {
   background: #fff1cc;
 }
+
+/* Kopfleiste: Knöpfe immer ganz sichtbar und antippbar, auch auf dem iPhone */
+.eltern-kopf {
+  position: relative;
+  z-index: 5;
+  padding-left: calc(20px + env(safe-area-inset-left));
+  padding-right: calc(20px + env(safe-area-inset-right));
+}
+.eltern-kopf h1 {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 12px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kopf-knopf {
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.kopf-knopf .kurz {
+  display: none;
+}
+@media (max-width: 700px) {
+  .eltern-kopf {
+    padding-left: calc(12px + env(safe-area-inset-left));
+    padding-right: calc(12px + env(safe-area-inset-right));
+  }
+  .eltern-kopf h1 {
+    font-size: 18px;
+    margin: 0 8px;
+  }
+  .eltern-kopf .logo {
+    height: 40px;
+  }
+  .kopf-knopf {
+    padding: 12px 14px;
+    font-size: 16px;
+  }
+  .kopf-knopf .lang {
+    display: none;
+  }
+  .kopf-knopf .kurz {
+    display: inline;
+  }
+}

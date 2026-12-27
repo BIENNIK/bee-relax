@@ -9,7 +9,7 @@ import {
 import { aendereConfig, aendereTag, useConfig, useTag } from '../daten/speicher';
 import { naechstesTier } from '../daten/tierwahl';
 import type { Config, Routine, Schritt, Tagesdaten, Tier } from '../daten/typen';
-import { tippSperren, useFenstergroesse, useJetzt } from '../technik/hooks';
+import { tippFreigeben, tippSperren, useFenstergroesse, useJetzt } from '../technik/hooks';
 import { spieleAbschluss, tiereVorladen } from '../technik/ton';
 import { istBeschaeftigt, setzeBeschaeftigt } from '../technik/update';
 import { useWetter, wetterBild, type WetterStand } from '../wetter/wetter';
@@ -239,6 +239,17 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
       setZieh(null);
       tippSperren(false);
     };
+    // Elternmodus geht auf: angefangenes Verschieben abbrechen, ohne zu speichern
+    const abbrechen = () => {
+      const d = druck.current;
+      druck.current = null;
+      if (d) clearTimeout(d.timer);
+      reihenfolgeRef.current = null;
+      setReihenfolge(null);
+      setZieh(null);
+      tippFreigeben();
+    };
+    window.addEventListener('bienchen-eltern', abbrechen);
     const tm = (e: TouchEvent) => e.touches[0] && bewegen(e.touches[0].clientX, e.touches[0].clientY);
     const mm = (e: MouseEvent) => bewegen(e.clientX, e.clientY);
     document.addEventListener('touchmove', tm);
@@ -252,6 +263,8 @@ export function Tafel({ config, routine, tag, jetzt, datum, wetter, vorschau, on
       document.removeEventListener('touchend', ende);
       document.removeEventListener('touchcancel', ende);
       document.removeEventListener('mouseup', ende);
+      window.removeEventListener('bienchen-eltern', abbrechen);
+      tippFreigeben();
     };
   }, []);
 

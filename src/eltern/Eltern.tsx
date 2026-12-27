@@ -26,16 +26,17 @@ export function Eltern({ onZurueck }: { onZurueck: () => void }) {
         {bereich === 'start' ? (
           <span dangerouslySetInnerHTML={{ __html: logo }} />
         ) : (
-          <button type="button" className="knopf knopf-leise" onClick={() => setBereich('start')}>
+          <button type="button" className="knopf knopf-leise kopf-knopf" onClick={() => setBereich('start')}>
             ← Übersicht
           </button>
         )}
         {aktuell && <h1>{aktuell.titel}</h1>}
-        <button type="button" className="knopf knopf-haupt gross" onClick={onZurueck}>
-          Zurück zur Kinder-Ansicht
+        <button type="button" className="knopf knopf-haupt gross kopf-knopf" onClick={onZurueck}>
+          <span className="lang">Zurück zur Kinder-Ansicht</span>
+          <span className="kurz">Zurück</span>
         </button>
       </header>
-      <main className="eltern-inhalt scrollbar">
+      <main key={bereich} className="eltern-inhalt scrollbar">
         {bereich === 'start' && (
           <div className="start-kacheln">
             {BEREICHE.map((b) => (

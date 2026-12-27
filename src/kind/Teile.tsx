@@ -76,6 +76,7 @@ export function ElternDruck({ onOeffnen, children }: { onOeffnen: () => void; ch
     timer.current = window.setTimeout(() => {
       langerDruckErkannt();
       stopp();
+      window.dispatchEvent(new Event('bienchen-eltern'));
       onOeffnen();
     }, 3000);
   };

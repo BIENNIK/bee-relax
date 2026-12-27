@@ -5,6 +5,7 @@ import { Eltern } from './eltern/Eltern';
 import { Tor } from './eltern/Tor';
 import { KinderAnsicht } from './kind/KinderAnsicht';
 import { setzeBeschaeftigt } from './technik/update';
+import { tippFreigeben } from './technik/hooks';
 
 type Modus = 'kind' | 'tor' | 'eltern';
 
@@ -17,6 +18,7 @@ export function App() {
 
   useEffect(() => {
     setzeBeschaeftigt(modus !== 'kind');
+    if (modus === 'kind') tippFreigeben();
   }, [modus]);
 
   return (
