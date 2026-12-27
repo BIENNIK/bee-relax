@@ -17,7 +17,6 @@ export function sprich(text: string, lang: string, e: Einstellungen, danach?: ()
   }
   try {
     const s = window.speechSynthesis;
-    s.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     const v = stimme(lang);
@@ -26,7 +25,14 @@ export function sprich(text: string, lang: string, e: Einstellungen, danach?: ()
     u.pitch = 1.1;
     u.volume = Math.max(0.3, Math.min(1, e.lautstaerke * 1.6));
     if (danach) u.onend = () => danach();
-    s.speak(u);
+    // Safari-Fehler: cancel() direkt vor speak() verschluckt den neuen Satz – daher kurz warten
+    if (s.speaking || s.pending) {
+      s.cancel();
+      window.setTimeout(() => s.speak(u), 120);
+    } else {
+      if (s.paused) s.resume();
+      s.speak(u);
+    }
   } catch {
     /* ohne Sprachausgabe geht es auch */
   }
@@ -38,4 +44,27 @@ export function sprechenStoppen() {
   } catch {
     /* egal */
   }
+}
+
+let entsperrt = false;
+/** iPhone/iPad: Die Sprachausgabe muss einmal direkt bei einem Tipp starten, sonst bleibt sie stumm. */
+export function spracheEntsperren() {
+  if (entsperrt || !('speechSynthesis' in window)) return;
+  try {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    window.speechSynthesis.speak(u);
+    entsperrt = true;
+  } catch {
+    /* egal */
+  }
+}
+
+/** Für den Ton-Check im Elternmodus */
+export function spracheInfo(): string {
+  if (!('speechSynthesis' in window)) return 'Sprachausgabe: nicht vorhanden';
+  const v = window.speechSynthesis.getVoices();
+  const en = v.filter((x) => x.lang.toLowerCase().replace('_', '-').indexOf('en') === 0).length;
+  const de = v.filter((x) => x.lang.toLowerCase().replace('_', '-').indexOf('de') === 0).length;
+  return `Sprachausgabe: vorhanden, Stimmen gesamt ${v.length} (Englisch ${en}, Deutsch ${de})`;
 }

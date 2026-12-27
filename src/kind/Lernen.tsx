@@ -61,7 +61,12 @@ function Auswahl({ config, b, h, onWahl }: { config: Config; b: number; h: numbe
   const hoch = h > b * 1.2;
   const w = hoch ? Math.min(b * 0.62, h * 0.34) : Math.min(b * 0.36, h * 0.6);
   const kh = w * 1.08;
-  const tier = useMemo(() => config.tiere.find((t) => t.aktiv && englisch(t)) ?? config.tiere[0], [config.tiere]);
+  const zwei = useMemo(() => {
+    const m = config.tiere.filter((t) => englisch(t));
+    const k = m.find((t) => t.art === 'katze') ?? m[0];
+    const hd = m.find((t) => t.art === 'hund') ?? m[1];
+    return [k, hd];
+  }, [config.tiere]);
   const pos = (i: number) =>
     hoch
       ? { left: (b - w) / 2, top: h * 0.12 + i * (kh + h * 0.05) }
@@ -69,8 +74,9 @@ function Auswahl({ config, b, h, onWahl }: { config: Config; b: number; h: numbe
   return (
     <>
       <div className="lern-kachel" style={{ ...pos(0), width: w, height: kh }} {...tipp(() => onWahl('wo'))}>
-        <div className="lern-kachel-bild">
-          <TierBild tier={tier} />
+        <div className="lern-kachel-bild lern-zwei">
+          <div className="lern-zwei-tier"><TierBild tier={zwei[0]} /></div>
+          <div className="lern-zwei-tier"><TierBild tier={zwei[1]} /></div>
           <span className="lern-frage">?</span>
         </div>
         <div className="lern-kachel-name" style={{ fontSize: Math.max(16, w * 0.1) }}>
@@ -118,11 +124,16 @@ function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
   const [runde, setRunde] = useState<Runde>(() => neueRunde(2));
   const [richtig, setRichtig] = useState(false);
   const [falsch, setFalsch] = useState<string | null>(null);
+  const [text, setText] = useState('');
   const timer = useRef<number[]>([]);
 
   useEffect(() => tiereVorladen(pool), [pool]);
   useEffect(() => () => timer.current.forEach(clearTimeout), []);
-  const frage = () => sprich(`Where is the ${englisch(runde.ziel)}?`, 'en-US', e);
+  const sag = (t: string) => {
+    setText(t);
+    sprich(t, 'en-US', e);
+  };
+  const frage = () => sag(`Where is the ${englisch(runde.ziel)}?`);
   useEffect(() => {
     const t = window.setTimeout(frage, 400);
     return () => clearTimeout(t);
@@ -135,7 +146,8 @@ function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
       setRichtig(true);
       setFalsch(null);
       spieleTier(t, e);
-      timer.current.push(window.setTimeout(() => sprich(`Yes! The ${englisch(t)}!`, 'en-US', e), 1700));
+      setText(`Yes! The ${englisch(t)}!`);
+      timer.current.push(window.setTimeout(() => sag(`Yes! The ${englisch(t)}!`), 1700));
       serie.current++;
       let neu = stufe;
       if (serie.current >= 3 && stufe < 4) {
@@ -154,7 +166,7 @@ function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
       serie.current = 0;
       setFalsch(t.id);
       timer.current.push(window.setTimeout(() => setFalsch(null), 700));
-      sprich(`That is the ${englisch(t)}. Where is the ${englisch(runde.ziel)}?`, 'en-US', e);
+      sag(`That is the ${englisch(t)}. Where is the ${englisch(runde.ziel)}?`);
     }
   };
 
@@ -173,7 +185,10 @@ function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
       <div className="lern-sprecher" style={{ width: knopf, height: knopf, left: b * 0.04, top: h * 0.04 }} {...tipp(frage)}>
         <Svg markup={LAUTSPRECHER} viewBox="0 0 100 100" />
       </div>
-      <Biene className={'lern-biene' + (richtig ? ' jubelt' : '')} style={{ width: knopf * 1.3, height: knopf * 1.3, left: (b - knopf * 1.3) / 2, top: h * 0.02 }} />
+      <div className="lern-text" style={{ left: b * 0.04 + knopf * 1.25, right: b * 0.04 + knopf * 1.1, top: h * 0.04, minHeight: knopf, fontSize: Math.max(17, Math.min(b, h) * 0.045) }}>
+        <Biene className={'lern-biene' + (richtig ? ' jubelt' : '')} style={{ width: knopf * 0.9, height: knopf * 0.9 }} />
+        <span>{text}</span>
+      </div>
       {runde.optionen.map((t, i) => {
         const sp = i % spalten;
         const z = Math.floor(i / spalten);

@@ -323,3 +323,10 @@ function spieluhr(c: AudioContext, e: Einstellungen): () => void {
     window.setTimeout(() => haupt.disconnect(), 500);
   };
 }
+
+/** Für den Ton-Check im Elternmodus */
+export function tonInfo(): string {
+  const c = kontext();
+  if (!c) return 'Ton-Maschine: nicht vorhanden';
+  return `Ton-Maschine: ${c.state === 'running' ? 'läuft' : c.state}, Stilles Audio: ${stille ? (stille.paused ? 'pausiert' : 'spielt') : 'nicht gestartet'}`;
+}
