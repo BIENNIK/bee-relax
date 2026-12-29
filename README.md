@@ -161,3 +161,11 @@ Kleines Losspiel zum Wichteln, unabhängig vom Routine-Board: `public/wichteln/`
 <https://BIENNIK.github.io/bee-relax/wichteln/>. Auf dem iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm".
 Die Namen stehen in `public/wichteln/index.html` in der Zeile `const NAMES`. Bei Änderungen an der Seite in
 `sw.js` die Nummer im Cache-Namen erhöhen.
+
+## Extra: Kipppunkt-Rechner Altersvorsorge
+
+Vergleicht das Altersvorsorgedepot (ab 2027) mit einem normalen ETF-Sparplan, unabhängig vom Routine-Board:
+`public/altersvorsorge/`, veröffentlicht unter <https://BIENNIK.github.io/bee-relax/altersvorsorge/>.
+Auf dem iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm". Alle Eingaben bleiben auf dem Gerät.
+Die Rechenregeln stehen in `rechner.js`, geprüft mit `npm run test:altersvorsorge`. Bei Änderungen an der Seite in
+`sw.js` die Nummer im Cache-Namen erhöhen.

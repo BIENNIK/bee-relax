@@ -44,9 +44,9 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
-        // Das Wichtelspiel unter /wichteln/ ist eine eigene kleine App mit eigenem Service Worker.
-        globIgnores: ['**/node_modules/**/*', 'wichteln/**'],
-        navigateFallbackDenylist: [/\/wichteln(\/|$)/],
+        // /wichteln/ und /altersvorsorge/ sind eigene kleine Apps mit eigenem Service Worker.
+        globIgnores: ['**/node_modules/**/*', 'wichteln/**', 'altersvorsorge/**'],
+        navigateFallbackDenylist: [/\/(wichteln|altersvorsorge)(\/|$)/],
       },
     }),
   ],

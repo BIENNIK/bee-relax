@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kipppunkt-Rechner Altersvorsorge</title>
+<meta name="claude:search" content="Rechner zum Vergleich von gefördertem Altersvorsorgedepot (ab 2027) und normalem ETF-Sparplan. Man gibt Alter, Sparbetrag, Steuersatz, Kinder, Rendite und Kosten ein und sieht Endvermögen, Rendite nach Steuern und den Kipppunkt, ab dem der ETF vorne liegt. Dunkelgrüner Kopf mit Liniendiagramm, darunter Schieberegler. Auch: Rentenrechner, AV-Depot-Rechner, Riester-Nachfolger.">
+<meta name="theme-color" content="#00463c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kipppunkt">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+@font-face{font-family:"Inter Tight";src:url(inter-tight.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--bg:#fff;--ink:#10201d;--soft:#51625e;--line:#d5dedb;--field:#eef3f1;--av:#00705f;--etf:#c8412a;--top:#00463c;--lime:#e6f5c8;--coral:#ff8a75}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1513;--ink:#eaf2ef;--soft:#a3b5b0;--line:#2a3a36;--field:#172421;--av:#63cdb8;--etf:#ff8a75;--top:#003a32}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1513;--ink:#eaf2ef;--soft:#a3b5b0;--line:#2a3a36;--field:#172421;--av:#63cdb8;--etf:#ff8a75;--top:#003a32}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:hidden;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.band{padding:28px max(18px,5vw,env(safe-area-inset-right,0px)) 28px max(18px,5vw,env(safe-area-inset-left,0px))}
+.in{max-width:1080px;margin:auto}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:17px;font-weight:600;line-height:1.3}
+h2{font-size:26px;line-height:1.12;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:17px;line-height:1.3;font-weight:700}
+.soft{color:var(--soft)}small,.small{font-size:14px;line-height:1.45}
+a{color:inherit;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--av);outline-offset:2px}
+
+#top{background:var(--top);color:#fff;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:18px}
+#top :focus-visible{outline-color:var(--lime)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.head button{background:none;border:0;min-height:44px;padding:0 0 0 12px;color:var(--lime);font-weight:600;cursor:pointer}
+#satz{font-size:clamp(32px,9vw,50px);line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:6px 0 10px;text-wrap:balance}
+#unter{max-width:60ch;color:#dcebe6}
+#chart{display:block;width:100%;height:clamp(230px,34vh,330px);margin-top:12px;touch-action:pan-y;cursor:ew-resize}
+#chart text{font:500 13px "Inter Tight",system-ui,sans-serif;fill:#cfe2dc}
+#chart .b{font-weight:700}
+.reg{display:block;margin-top:4px}
+.reg span{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.reg b{color:var(--lime);font-size:19px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;touch-action:pan-y;--c:var(--av);--t:var(--line)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--c) var(--p,0%),var(--t) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--t)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--c)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#top input[type=range]{--c:var(--lime);--t:#2f6d63}
+
+.cols{display:grid;gap:36px}
+@media(min-width:900px){.cols{grid-template-columns:1fr 1fr;gap:56px}}
+.f{padding:12px 0 4px;border-top:1px solid var(--line)}
+.f .r{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.f label{font-weight:600;line-height:1.3}
+.num{display:flex;align-items:center;flex:none;background:var(--field);border-radius:10px;padding-right:12px}
+.num input{width:78px;height:44px;border:0;background:none;text-align:right;font-weight:700;font-size:18px;padding:0 6px 0 8px;border-radius:10px}
+.f .small{color:var(--soft);padding-bottom:8px}
+.sel select{height:44px;border:0;border-radius:10px;background:var(--field);padding:0 12px;font-weight:600;max-width:100%}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;font-weight:600;cursor:pointer}
+.sw input{-webkit-appearance:none;appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:var(--line);margin:0;position:relative;transition:background .15s;cursor:pointer}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+.sw input:checked{background:var(--av)}.sw input:checked::after{transform:translateX(20px)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border-radius:12px;padding:3px;margin:14px 0}
+.seg button{border:0;background:none;min-height:44px;border-radius:10px;font-weight:600;cursor:pointer;padding:4px 8px;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--top);color:#fff}
+.link{border:0;background:none;padding:0;min-height:44px;font-weight:600;color:var(--av);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.box{background:var(--field);border-radius:14px;padding:4px 14px 12px;margin:4px 0 12px}
+.box .f:first-child{border-top:0}.box .num,.box select{background:var(--bg)}
+.box p{font-weight:600;padding-top:8px;border-top:1px solid var(--line)}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);margin-right:4px}
+details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+details>div{padding-bottom:16px}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 6px}
+.duo div{border-top:4px solid var(--av);padding-top:10px}.duo div+div{border-color:var(--etf)}
+.duo b{display:block;font-size:clamp(25px,7.4vw,38px);line-height:1.1;letter-spacing:-.02em}
+.duo span{display:block}
+.bar{margin-top:14px}
+.bar p{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--av);margin-top:4px}
+.bar.neg i{background:var(--etf)}.bar.net i{background:var(--soft)}
+.fact{padding:14px 0;border-top:1px solid var(--line)}
+.fact p{margin-top:3px;max-width:68ch}
+.src li{margin:8px 0}
+ul{padding-left:20px}
+#mini{position:fixed;left:0;right:0;bottom:0;background:var(--top);color:#fff;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;width:100%;text-align:left;transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility .2s;cursor:pointer;line-height:1.25}
+#mini.an{transform:none;visibility:visible}
+#mini b{display:block;font-size:19px}#mini span:last-child{text-align:right}
+#mini small{color:#cfe2dc}
+#ende{padding-bottom:110px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top" class="band"><div class="in">
+  <div class="head"><h1>Altersvorsorgedepot oder ETF?</h1><button id="teilen" type="button">Teilen</button></div>
+  <p id="satz" aria-live="polite"></p>
+  <p id="unter"></p>
+  <svg id="chart" role="img" aria-label="Diagramm: Netto-Ergebnis beider Wege je nach Steuersatz im Alter"></svg>
+  <label class="reg" for="steuerAlter"><span>Deine Steuer auf die Auszahlung im Alter <b id="taOut"></b></span></label>
+  <input type="range" id="steuerAlter" min="0" max="50" step="1">
+</div></header>
+
+<main>
+<section class="band"><div class="in cols">
+  <div>
+    <h2>Deine Angaben</h2>
+    <div id="haupt" style="margin-top:14px"></div>
+    <button class="link" id="einkAuf" type="button" aria-expanded="false" aria-controls="eink">Steuersätze aus deinem Einkommen schätzen</button>
+    <div class="box" id="eink" hidden>
+      <div id="einkF"></div>
+      <label class="sw" for="paar">Verheiratet, gemeinsame Veranlagung<input type="checkbox" id="paar"></label>
+      <p id="einkOut"></p>
+      <button class="link" id="einkSetzen" type="button">Diese Sätze übernehmen</button>
+      <small class="soft" style="display:block">Zu versteuerndes Einkommen, nicht brutto: Es steht im Steuerbescheid. Tarif 2026, Alterseinkommen in heutigen Euro bei 2 % Inflation. Annahme: Der Tarif wächst mit den Preisen.</small>
+    </div>
+  </div>
+  <div>
+    <h2>Familie, Kosten und Details</h2>
+    <div id="neben" style="margin-top:14px"></div>
+    <div class="f"><label class="sw" for="pausch">Sparerpauschbetrag noch frei<input type="checkbox" id="pausch"></label><p class="small">1.000 € im Jahr. An, wenn du ihn nicht schon mit anderen Zinsen oder Fonds nutzt. Das hilft dem ETF.</p></div>
+    <details><summary>Weitere Annahmen</summary><div>
+      <div id="mehr"></div>
+      <div class="f r sel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px"><label for="kirche">Kirchensteuer</label><select id="kirche"><option value="0">Keine</option><option value="0.08">8 % (BY, BW)</option><option value="0.09">9 % (sonst)</option></select></div>
+      <p class="small soft">Die Auswahl gilt für die Abgeltungsteuer beim ETF und die Schätzung aus dem Einkommen. In selbst eingestellten Steuersätzen rechnest du Kirchensteuer und Soli bitte mit ein.</p>
+    </div></details>
+    <button class="link" id="reset" type="button">Auf das Beispiel zurücksetzen (37 Jahre, 150 € im Monat)</button>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="in cols">
+  <div>
+    <h2>Das kommt heraus</h2>
+    <div class="seg" role="group" aria-label="Art der Auszahlung"><button type="button" data-modus="einmal">Gesamtwert bei Rentenbeginn</button><button type="button" data-modus="plan" id="planKnopf">Monatlich bis 85</button></div>
+    <div class="duo"><div><span class="small">Altersvorsorgedepot</span><b id="avN"></b><span class="small soft" id="avR"></span></div><div><span class="small">ETF-Sparplan</span><b id="etfN"></b><span class="small soft" id="etfR"></span></div></div>
+    <p class="small soft" id="modusText"></p>
+    <h3 style="margin-top:26px">Der Weg deines Geldes im Altersvorsorgedepot</h3>
+    <div id="weg"></div>
+  </div>
+  <div>
+    <h2>Was deinen Kipppunkt verschiebt</h2>
+    <p class="soft small" style="margin-top:6px">Je höher der Wert, desto länger liegt das Altersvorsorgedepot vorne.</p>
+    <div id="shift"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="in cols">
+  <div>
+    <h2>So funktioniert es ab 2027</h2>
+    <div id="fakten" style="margin-top:14px"></div>
+  </div>
+  <div id="ende">
+    <h2>Grenzen und Quellen</h2>
+    <ul class="small" style="margin-top:14px">
+      <li>Modellrechnung mit gleichbleibender Rendite, keine Anlage- oder Steuerberatung. Aktienmärkte schwanken, auch Verluste sind möglich.</li>
+      <li>Beide Wege kosten dich netto gleich viel: In den ETF fließt dein Beitrag abzüglich der Steuererstattung.</li>
+      <li>„Gesamtwert“ ist eine Vergleichsgröße. Aus dem geförderten Depot darfst du höchstens 30 % auf einmal entnehmen.</li>
+      <li>Der ETF-Verkauf ist ohne Steueroptimierung gerechnet, bei der monatlichen Auszahlung ohne Vorabpauschale. Kranken- und Pflegebeiträge sind nicht enthalten.</li>
+      <li>Beträge über 1.800 € im Jahr und die Steuer darauf beruhen auf Fachportalen, nicht auf dem Gesetzestext.</li>
+      <li>Basiszins 2026: 3,20 %. Der Wert für 2027 wird im Januar 2027 veröffentlicht. Du kannst ihn unter „Weitere Annahmen“ ändern.</li>
+    </ul>
+    <ul class="small src" style="margin-top:18px">
+      <li><a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/reform-der-privaten-altersvorsorge.html">Bundesfinanzministerium: Fragen und Antworten zur Reform</a></li>
+      <li><a href="https://www.bundesregierung.de/breg-de/aktuelles/reform-private-altersvorsorge-2400072">Bundesregierung: Private Altersvorsorge reformiert</a></li>
+      <li><a href="https://www.bundestag.de/dokumente/textarchiv/2026/kw13-de-altersvorsorge-1156798">Bundestag: Beschluss vom 27. März 2026</a></li>
+      <li><a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/08/PD26_273_73111.html">Statistisches Bundesamt: Steuer auf Renten, August 2026</a></li>
+      <li><a href="https://www.haufe.de/steuern/finanzverwaltung/18-abs-4-invstg-basiszins-zur-berechnung-der-vorabpauschale_164_481896.html">Haufe: Basiszins 2026 für die Vorabpauschale</a></li>
+      <li><a href="https://www.finanztip.de/altersvorsorge/altersvorsorgedepot/">Finanztip: Altersvorsorgedepot ab 2027</a></li>
+      <li><a href="https://www.verbraucherzentrale.de/wissen/geld-versicherungen/altersvorsorge/das-neue-altersvorsorgedepot-in-3-minuten-verstehen-126897">Verbraucherzentrale: Das Depot in 3 Minuten</a></li>
+      <li><a href="https://www.finanzfluss.de/ratgeber/altersvorsorgedepot/">Finanzfluss: Höchstbeträge und Förderung</a></li>
+    </ul>
+    <p class="small soft" style="margin-top:16px">Stand: 29. Dezember 2026. Deine Eingaben bleiben auf diesem Gerät.</p>
+  </div>
+</div></section>
+</main>
+<button id="mini" type="button" aria-label="Zum Ergebnis nach oben"><span><small>Kipppunkt</small><b id="mK"></b></span><span><small id="mL"></small><b id="mV"></b></span></button>
+
+<script type="module">
+import { STANDARD, REGELN, rechne, satzAuf, zulagen } from './rechner.js';
+const $ = (i) => document.getElementById(i);
+const KEY = 'kipppunkt-1';
+const START = { ...STANDARD, einkHeute: 40000, einkAlter: 18000, paar: false };
+let s = { ...START };
+try {
+  const alt = JSON.parse(localStorage.getItem(KEY) || '{}');
+  for (const k in START) if (typeof alt[k] === typeof START[k]) s[k] = alt[k];
+} catch { /* ohne Speicher geht es auch */ }
+
+const nf = (n, d = 0) => (Math.abs(n) < 0.5 * 10 ** -d ? 0 : n).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = (n) => nf(n) + ' €';
+const rund = (n) => eur(Math.abs(n) >= 10000 ? Math.round(n / 1000) * 1000 : Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : n);
+const pz = (n, d = 0) => nf(n * 100, d) + ' %';
+
+// id, Beschriftung, min, max, Schritt, Einheit, Faktor (Anzeige = Wert × Faktor), Nachkommastellen, Hinweis
+const FELDER = {
+  haupt: [
+    ['alter', 'Dein Alter', 16, 64, 1, 'Jahre', 1, 0],
+    ['rente', 'Auszahlung ab', 65, 70, 1, 'Jahre', 1, 0, 'Beim Altersvorsorgedepot frühestens mit 65, spätestens mit 70.'],
+    ['beitrag', 'Sparbetrag im Monat', 10, 570, 5, '€', 1, 0, ''],
+    ['steuerHeute', 'Grenzsteuersatz heute', 0, 50, 1, '%', 100, 0, 'Der Satz auf deinen letzten verdienten Euro. Daraus ergibt sich die Erstattung.'],
+  ],
+  neben: [
+    ['kinder', 'Kinder mit Kindergeld', 0, 6, 1, '', 1, 0, 'Nur zählen, wenn du die Kinderzulage bekommst. Sie geht an einen Elternteil.'],
+    ['kinderJahre', 'Kindergeld noch für', 1, 25, 1, 'Jahre', 1, 0],
+    ['rendite', 'Rendite vor Kosten', 0, 10, 0.1, '%', 100, 1],
+    ['kostenAV', 'Kosten Altersvorsorgedepot', 0, 2.5, 0.05, '%', 100, 2, 'Pro Jahr, alles zusammen. Beim Standarddepot höchstens 1,0 %, sonst ohne Deckel.'],
+    ['kostenETF', 'Kosten ETF-Sparplan', 0, 2.5, 0.05, '%', 100, 2],
+  ],
+  mehr: [
+    ['planBis', 'Monatliche Auszahlung bis', 85, 100, 1, 'Jahre', 1, 0],
+    ['renditeRente', 'Rendite in der Auszahlphase', 0, 8, 0.1, '%', 100, 1, 'Vor Kosten. Oft niedriger, weil dann weniger in Aktien steckt.'],
+    ['basiszins', 'Basiszins für die Vorabpauschale', 0, 5, 0.05, '%', 100, 2],
+  ],
+  einkF: [
+    ['einkHeute', 'Einkommen heute im Jahr', 0, 300000, 1000, '€', 1, 0],
+    ['einkAlter', 'Einkommen im Alter ohne Depot', 0, 150000, 1000, '€', 1, 0],
+  ],
+};
+const alle = Object.values(FELDER).flat();
+for (const [ort, liste] of Object.entries(FELDER)) {
+  $(ort).innerHTML = liste.map(([id, l, min, max, step, e, , , h]) => `<div class="f" id="f-${id}"><div class="r"><label for="${id}">${l}</label><span class="num"><input id="${id}" type="text" inputmode="decimal" autocomplete="off">${e}</span></div><input type="range" id="${id}-r" min="${min}" max="${max}" step="${step}" aria-label="${l}">${h === undefined ? '' : `<p class="small" id="h-${id}">${h}</p>`}</div>`).join('');
+}
+const fuelle = (r) => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min)) * 100 + '%');
+function zeige(ausser) {
+  for (const [id, , , , , , f, d] of alle) {
+    if (ausser !== id) $(id).value = nf(s[id] * f, d);
+    $(id + '-r').value = s[id] * f; fuelle($(id + '-r'));
+  }
+  $('steuerAlter').value = Math.round(s.steuerAlter * 100); fuelle($('steuerAlter'));
+  $('pausch').checked = s.pauschbetrag > 0; $('paar').checked = s.paar; $('kirche').value = String(s.kirche);
+}
+for (const [id, , min, max, , , f, d] of alle) {
+  const setze = (v, quelle) => { s[id] = +(Math.min(max, Math.max(min, v)) / f).toFixed(6); zeige(quelle); male(); };
+  $(id + '-r').addEventListener('input', (e) => setze(+e.target.value));
+  $(id).addEventListener('focus', (e) => e.target.select());
+  $(id).addEventListener('input', (e) => {
+    const v = parseFloat(e.target.value.replace(/\./g, (p, i, t) => (t.includes(',') || /\.\d{3}(\D|$)/.test(t.slice(i)) ? '' : '.')).replace(',', '.'));
+    if (v >= min && v <= max) setze(d ? v : Math.round(v), id);
+  });
+  $(id).addEventListener('change', (e) => { const v = parseFloat(e.target.value.replace(/\.(?=\d{3})/g, '').replace(',', '.')); if (isNaN(v)) zeige(); else setze(d ? v : Math.round(v)); });
+  $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+}
+$('steuerAlter').addEventListener('input', (e) => { s.steuerAlter = e.target.value / 100; zeige(); male(); });
+$('pausch').addEventListener('change', (e) => { s.pauschbetrag = e.target.checked ? 1000 : 0; male(); });
+$('paar').addEventListener('change', (e) => { s.paar = e.target.checked; male(); });
+$('kirche').addEventListener('change', (e) => { s.kirche = +e.target.value; male(); });
+$('reset').addEventListener('click', () => { s = { ...START }; zeige(); male(); scrollTo({ top: 0 }); });
+$('einkAuf').addEventListener('click', () => { const auf = $('eink').hidden; $('eink').hidden = !auf; $('einkAuf').setAttribute('aria-expanded', auf); });
+document.querySelectorAll('[data-modus]').forEach((b) => b.addEventListener('click', () => { s.modus = b.dataset.modus; male(); }));
+$('mini').addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }));
+$('teilen').addEventListener('click', async (e) => {
+  const url = location.href.split('#')[0], b = e.currentTarget;
+  try { if (navigator.share) return await navigator.share({ title: document.title, url }); } catch (x) { if (x.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); b.textContent = 'Link kopiert'; } catch { b.textContent = 'Nicht möglich'; }
+  setTimeout(() => { b.textContent = 'Teilen'; }, 2000);
+});
+
+// Steuersätze aus dem Einkommen
+let schaetz = {};
+function schaetze(r) {
+  const eigen = s.beitrag * 12, z = zulagen(eigen, s.kinder);
+  const abzug = Math.min(eigen, REGELN.stufe2) + z.grund + z.kind;
+  const heute = satzAuf(s.einkHeute, -Math.min(abzug, s.einkHeute), s.paar, s.kirche);
+  const alter = satzAuf(s.einkAlter, r.planPflichtigJahr / 1.02 ** r.jahre, s.paar, s.kirche);
+  schaetz = { heute: Math.min(0.5, Math.round(heute * 100) / 100), alter: Math.min(0.5, Math.round(alter * 100) / 100) };
+  $('einkOut').textContent = `Heute rund ${pz(schaetz.heute)}, im Alter rund ${pz(schaetz.alter)} auf die Depot-Auszahlung.`;
+}
+$('einkSetzen').addEventListener('click', () => { s.steuerHeute = schaetz.heute; s.steuerAlter = schaetz.alter; zeige(); male(); $('einkSetzen').textContent = 'Übernommen'; setTimeout(() => { $('einkSetzen').textContent = 'Diese Sätze übernehmen'; }, 1600); });
+
+let r;
+const kippText = (k) => (k <= 0 ? 'unter 0 %' : k > 1 ? 'über 100 %' : pz(k));
+function male() {
+  r = rechne(s);
+  const plan = s.modus === 'plan', je = plan ? ' im Monat' : '';
+  const kurz = plan ? eur : rund;
+  const dep = r.vorteil >= 0;
+  $('satz').textContent = r.kipp <= 0 ? 'Bei dir liegt der ETF-Sparplan immer vorne' : `Dein Kipppunkt liegt bei ${kippText(r.kipp)} Steuer`;
+  $('unter').textContent = (r.kipp <= 0 ? 'Selbst ohne Steuer im Alter holt das Altersvorsorgedepot den ETF nicht ein. ' : r.kipp > 0.475 ? 'So hoch ist kein Steuersatz im heutigen Tarif, das Altersvorsorgedepot bleibt also vorne. ' : 'Darunter gewinnt das Altersvorsorgedepot, darüber der ETF-Sparplan. ')
+    + `Bei ${pz(s.steuerAlter)} im Alter bringt dir ${dep ? 'das Altersvorsorgedepot' : 'der ETF-Sparplan'} ${kurz(Math.abs(r.vorteil))}${je} mehr.`;
+  $('taOut').textContent = pz(s.steuerAlter);
+  $('mK').textContent = kippText(r.kipp); $('mL').textContent = (dep ? 'Altersvorsorgedepot' : 'ETF-Sparplan') + je; $('mV').textContent = '+' + kurz(Math.abs(r.vorteil));
+
+  const eigen = s.beitrag * 12, z = r.zulageJahr1, zul = z.grund + z.kind;
+  $('h-beitrag').textContent = `${eur(zul)} Zulage im Jahr${r.erstattungJahr1 > 0.5 ? ` plus ${eur(r.erstattungJahr1)} Steuererstattung` : ''}. Netto kostet dich das ${nf(r.nettoMonat, 2)} € im Monat.` + (s.beitrag > 150 ? ' Über 150 € gibt es keine Förderung mehr.' : s.beitrag < 150 ? ' Die volle Grundzulage gibt es ab 150 €.' : '') + (s.alter < 25 ? ' Dazu einmalig 200 € Bonus für Einsteiger unter 25.' : '');
+  $('f-kinderJahre').hidden = s.kinder === 0;
+  document.querySelectorAll('[data-modus]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.modus === s.modus));
+  $('planKnopf').textContent = 'Monatlich bis ' + s.planBis;
+  $('avN').textContent = eur(r.avJetzt); $('etfN').textContent = eur(r.etfNetto);
+  $('avR').textContent = `${pz(r.rendAV, 1)} Rendite pro Jahr`; $('etfR').textContent = `${pz(r.rendETF, 1)} Rendite pro Jahr`;
+  $('modusText').textContent = (plan ? `Netto im Monat von ${s.rente} bis ${s.planBis}, beim ETF im Durchschnitt. ` : `Nach allen Steuern mit ${s.rente}, nach ${r.jahre} Jahren Sparen. `) + `Die Rendite ist auf deine eigenen ${eur(r.sumNetto)} gerechnet, nach Steuern bis Rentenbeginn und inklusive Förderung.`;
+
+  const steuer = r.kapitalAV - r.avEnde;
+  const ertrag = r.kapitalAV - r.sumEigen - r.sumZulage;
+  const weg = [['Deine Einzahlungen', r.sumEigen], ['Zulagen vom Staat', r.sumZulage], [ertrag < 0 ? 'Verlust' : 'Ertrag nach Kosten', ertrag, ertrag < 0 ? 'neg' : ''], [`Steuer im Alter bei ${pz(s.steuerAlter)}`, -steuer, 'neg'], ['Bleibt dir', r.avEnde, 'net']];
+  const mx = Math.max(...weg.map((w) => Math.abs(w[1])), 1);
+  $('weg').innerHTML = weg.map(([l, v, c = '']) => `<div class="bar ${c}"><p><span>${l}</span><span>${eur(v)}</span></p><i style="width:${Math.max(0.5, (Math.abs(v) / mx) * 100)}%"></i></div>`).join('') + (r.sumErstattung > 0.5 ? `<p class="small soft" style="margin-top:10px">Dazu kommen ${eur(r.sumErstattung)} Steuererstattung während des Sparens. Sie senken deinen Eigenanteil.</p>` : '');
+
+  const test = [['Deine Eingaben', {}, 'net'], ['Depot kostet 1 Prozentpunkt mehr', { kostenAV: s.kostenAV + 0.01 }], s.pauschbetrag ? ['Sparerpauschbetrag schon verbraucht', { pauschbetrag: 0 }] : ['Sparerpauschbetrag ist frei', { pauschbetrag: 1000 }]];
+  if (s.steuerHeute < 0.42) test.push(['Du zahlst heute 42 % Steuer', { steuerHeute: 0.42 }]); else test.push(['Du zahlst heute 30 % Steuer', { steuerHeute: 0.3 }]);
+  if (s.alter + 10 < s.rente && s.alter <= 54) test.push(['Du fängst 10 Jahre später an', { alter: s.alter + 10 }]);
+  test.push(['Ein Kind mehr mit Zulage', { kinder: s.kinder + 1 }]);
+  test.push(s.beitrag > 30 ? ['Du sparst nur 30 € im Monat', { beitrag: 30 }] : ['Du sparst 150 € im Monat', { beitrag: 150 }]);
+  $('shift').innerHTML = test.map(([l, x, c]) => { const k = rechne({ ...s, ...x }).kipp; return `<div class="bar ${c || (k < r.kipp - 0.002 ? 'neg' : '')}"><p><span>${l}</span><span>${kippText(k)}</span></p><i style="width:${Math.max(0.5, Math.min(100, k * 100))}%"></i></div>`; }).join('');
+  schaetze(r); zeichne();
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* egal */ }
+}
+
+// Diagramm: x = Steuer im Alter, y = Netto-Ergebnis
+let X0 = 0, X1 = 1;
+const XMAX = 0.5;
+function zeichne() {
+  const c = $('chart'), W = c.clientWidth, H = c.clientHeight; if (!W || !r) return;
+  const l = 4, re = W - 4, o = 26, u = H - 26;
+  X0 = l; X1 = re;
+  const x = (t) => l + (t / XMAX) * (re - l);
+  const a0 = r.avNetto(0), a1 = r.avNetto(XMAX), e = r.etfNetto;
+  let lo = Math.min(a1, e), hi = Math.max(a0, e); const sp = hi - lo || 1; lo -= sp * 0.22; hi += sp * 0.08;
+  const y = (v) => u - ((v - lo) / (hi - lo)) * (u - o);
+  const k = r.kipp, drin = k > 0 && k < XMAX, t = s.steuerAlter;
+  const P = (pts, f) => `<polygon points="${pts.map(([a, b]) => `${x(a).toFixed(1)},${y(b).toFixed(1)}`).join(' ')}" fill="${f}"/>`;
+  let h = '';
+  if (k > 0) h += P(drin ? [[0, a0], [k, e], [0, e]] : [[0, a0], [XMAX, a1], [XMAX, e], [0, e]], 'rgba(230,245,200,.2)');
+  if (k < XMAX) h += P(drin ? [[k, e], [XMAX, e], [XMAX, a1]] : [[0, a0], [0, e], [XMAX, e], [XMAX, a1]], 'rgba(255,138,117,.28)');
+  h += `<line x1="${l}" x2="${re}" y1="${u}" y2="${u}" stroke="#4d857b"/>`;
+  for (const g of [0, 0.1, 0.2, 0.3, 0.4, 0.5]) h += `<text x="${x(g)}" y="${H - 7}" text-anchor="${g === 0 ? 'start' : g === 0.5 ? 'end' : 'middle'}">${pz(g)}</text>`;
+  const va = r.avNetto(t);
+  h += `<line x1="${x(t)}" x2="${x(t)}" y1="${y(Math.max(va, e))}" y2="${u}" stroke="#fff" stroke-dasharray="3 4"/>`;
+  h += `<line x1="${x(0)}" y1="${y(e)}" x2="${x(XMAX)}" y2="${y(e)}" stroke="#ff8a75" stroke-width="3"/>`;
+  h += `<line x1="${x(0)}" y1="${y(a0)}" x2="${x(XMAX)}" y2="${y(a1)}" stroke="#e6f5c8" stroke-width="3"/>`;
+  // Namen an freien Stellen: Depot oben neben dem Linienanfang, ETF unter seiner Linie links
+  const steig = (y(a1) - y(a0)) / (re - l);
+  h += `<text class="b" x="${l + 14}" y="${Math.max(14, y(a0) + steig * 14 - 9)}" style="fill:#e6f5c8">Altersvorsorgedepot</text>`;
+  h += `<text class="b" x="${l + 2}" y="${y(e) + 18}" style="fill:#ffab9b">ETF-Sparplan</text>`;
+  if (drin) {
+    // Links vom Punkt ist unter der ETF-Linie Platz, rechts davon über ihr
+    const links = k > 0.3;
+    h += `<circle cx="${x(k)}" cy="${y(e)}" r="8" fill="#fff" stroke="#00463c" stroke-width="3"/><text class="b" x="${x(k) + (links ? -2 : 8)}" y="${y(e) + (links ? 27 : -15)}" text-anchor="${links ? 'end' : 'start'}" stroke="#00463c" stroke-width="5" paint-order="stroke" style="fill:#fff;font-size:15px">Kipppunkt ${pz(k)}</text>`;
+  }
+  h += `<circle cx="${x(t)}" cy="${y(va)}" r="6" fill="#e6f5c8"/><circle cx="${x(t)}" cy="${y(e)}" r="6" fill="#ff8a75"/>`;
+  c.setAttribute('viewBox', `0 0 ${W} ${H}`); c.innerHTML = h;
+}
+const ziehe = (ev) => { const q = $('chart').getBoundingClientRect(); s.steuerAlter = Math.round(Math.min(1, Math.max(0, (ev.clientX - q.left - X0) / (X1 - X0))) * XMAX * 100) / 100; zeige(); male(); };
+$('chart').addEventListener('pointerdown', (e) => { $('chart').setPointerCapture(e.pointerId); ziehe(e); });
+$('chart').addEventListener('pointermove', (e) => { if (e.buttons) ziehe(e); });
+const groesse = new ResizeObserver(zeichne); groesse.observe($('chart'));
+const sicht = new IntersectionObserver(([e]) => $('mini').classList.toggle('an', !e.isIntersecting), { rootMargin: '-60px 0px 0px' }); sicht.observe($('chart'));
+
+$('fakten').innerHTML = [
+  ['Der Staat zahlt mit', 'Auf die ersten 360 € im Jahr gibt es 50 Cent je Euro, danach 25 Cent bis 1.800 €. Das sind höchstens 540 €. Du musst mindestens 120 € im Jahr selbst einzahlen.'],
+  ['Kinder und Berufsstart', 'Je Kind kommt ein Euro pro eingezahltem Euro dazu, höchstens 300 € im Jahr. Wer vor dem 25. Geburtstag abschließt, erhält einmalig 200 €.'],
+  ['Während des Sparens fällt keine Steuer an', 'Dividenden, Vorabpauschale und Umschichten bleiben im Altersvorsorgedepot steuerfrei. Beiträge und Zulagen kannst du absetzen. Erstattet wird nur, was über die Zulage hinausgeht.'],
+  ['Im Alter ist alles steuerpflichtig', 'Einzahlungen, Zulagen und Gewinne zählen voll zum Einkommen. Beim ETF zahlst du nur auf den Gewinn 26,375 %, und 30 % davon bleiben bei Aktien-ETFs frei.'],
+  ['Viele Rentner zahlen wenig Steuer', 'Von 22 Millionen Rentenbeziehenden zahlten 2022 rund 42 % überhaupt Einkommensteuer.'],
+  ['An das Geld kommst du erst ab 65', 'Dann bis zu 30 % auf einmal und der Rest als Plan bis mindestens 85 oder als lebenslange Rente. Kündigst du früher, zahlst du Zulagen und Steuervorteile zurück. Der ETF ist jederzeit verfügbar.'],
+  ['Mehr als 1.800 € im Jahr', 'Bis 6.840 € je Vertrag sind möglich, aber ohne weitere Förderung. Dafür wird im Alter nur die Hälfte des Gewinns aus diesem Teil besteuert, wenn der Vertrag mindestens zwölf Jahre lief.'],
+  ['Wer mitmachen kann', 'Unter anderem Angestellte in der gesetzlichen Rentenversicherung und Beamte. Der Bundestag hat Selbstständige zusätzlich aufgenommen. Prüfe vor dem Abschluss, ob du zulageberechtigt bist.'],
+].map(([a, b]) => `<div class="fact"><h3>${a}</h3><p>${b}</p></div>`).join('');
+
+zeige(); male();
+document.fonts?.ready.then(zeichne);
+if (/github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker?.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
