@@ -337,10 +337,10 @@ function zeichne() {
   h += `<line x1="${x(t)}" x2="${x(t)}" y1="${y(Math.max(va, e))}" y2="${u}" stroke="#fff" stroke-dasharray="3 4"/>`;
   h += `<line x1="${x(0)}" y1="${y(e)}" x2="${x(XMAX)}" y2="${y(e)}" stroke="#ff8a75" stroke-width="3"/>`;
   h += `<line x1="${x(0)}" y1="${y(a0)}" x2="${x(XMAX)}" y2="${y(a1)}" stroke="#e6f5c8" stroke-width="3"/>`;
-  // Namen an freien Stellen: Depot oben neben dem Linienanfang, ETF unter seiner Linie links
+  // Namen an freien Stellen: je nachdem, welche Linie links oben liegt und wie nah der Kipppunkt ist
   const steig = (y(a1) - y(a0)) / (re - l);
-  h += `<text class="b" x="${l + 14}" y="${Math.max(14, y(a0) + steig * 14 - 9)}" style="fill:#e6f5c8">Altersvorsorgedepot</text>`;
-  h += `<text class="b" x="${l + 2}" y="${y(e) + 18}" style="fill:#ffab9b">ETF-Sparplan</text>`;
+  h += `<text class="b" x="${l + (k > 0.15 ? 14 : 2)}" y="${k > 0.15 ? Math.max(14, y(a0) + steig * 14 - 9) : Math.min(u - 6, y(a0) + steig * 135 + 18)}" style="fill:#e6f5c8">Altersvorsorgedepot</text>`;
+  h += `<text class="b" x="${k > 0.2 ? l + 2 : re}" y="${y(e) + (k > 0.2 ? 18 : -9)}" text-anchor="${k > 0.2 ? 'start' : 'end'}" style="fill:#ffab9b">ETF-Sparplan</text>`;
   if (drin) {
     // Links vom Punkt ist unter der ETF-Linie Platz, rechts davon über ihr
     const links = k > 0.3;
