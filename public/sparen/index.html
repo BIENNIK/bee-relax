@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mein buntes Sparheft</title>
+<meta name="description" content="Taschengeld auf vier Töpfe verteilen: Sparen, Erlebnisse, Spenden, Spaß.">
+<meta name="theme-color" content="#ffc928">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sparheft">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<p id="warnung" role="alert" hidden></p>
+<main id="app"><p class="laden">Dein Sparheft wird aufgeschlagen …</p></main>
+<nav id="leiste" hidden></nav>
+<div id="meldung" role="status"></div>
+<input type="file" id="datei" accept=".json,application/json,text/plain" hidden>
+<input type="file" id="foto" accept="image/*" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>

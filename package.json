@@ -11,7 +11,8 @@
     "tiere": "node scripts/tiere-laden.mjs",
     "icons": "node scripts/icons.mjs",
     "toene": "node scripts/toene-einbauen.mjs",
-    "test:altersvorsorge": "node scripts/altersvorsorge-test.mjs"
+    "test:altersvorsorge": "node scripts/altersvorsorge-test.mjs",
+    "test:sparen": "node scripts/sparen-test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

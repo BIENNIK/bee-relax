@@ -169,3 +169,27 @@ Vergleicht das Altersvorsorgedepot (ab 2027) mit einem normalen ETF-Sparplan, un
 Auf dem iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm". Alle Eingaben bleiben auf dem Gerät.
 Die Rechenregeln stehen in `rechner.js`, geprüft mit `npm run test:altersvorsorge`. Bei Änderungen an der Seite in
 `sw.js` die Nummer im Cache-Namen erhöhen.
+
+## Extra: Mein buntes Sparheft
+
+Taschengeld auf vier Töpfe verteilen (Sparen, Erlebnisse, Spenden, Spaß), Ziele malen, Ein- und Ausgaben eintragen und
+spielerisch den Umgang mit Geld üben. Unabhängig vom Routine-Board: `public/sparen/`, veröffentlicht unter
+<https://BIENNIK.github.io/bee-relax/sparen/>.
+
+**Einrichten:** auf dem iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm" → über das neue Symbol öffnen und erst
+dort loslegen. Safari und das Symbol haben getrennte Speicher.
+
+**So bleiben die Daten erhalten:**
+
+- Jede Änderung liegt sofort doppelt auf dem iPhone (localStorage und IndexedDB). Ist eine Kopie weg oder beschädigt,
+  repariert die andere sie beim nächsten Start.
+- Dazu ein Stand je Tag: die letzten 30 und einer je Monat (Eltern → „Frühere Tagesstände").
+- Gelöschte Einträge lassen sich im Elternbereich zurückholen.
+- **Gegen Verlust des iPhones oder Löschen des App-Symbols hilft nur die Sicherungsdatei:** Eltern → „Jetzt sichern" →
+  „In Dateien sichern" → iCloud Drive. Die App erinnert daran (nach den ersten Einträgen, dann etwa alle zwei Wochen).
+  „Sicherung einspielen" stellt alles samt Bildern auf jedem Gerät wieder her.
+- Die Adresse der App darf sich nicht ändern (siehe Schritt 5).
+
+Name, Beträge und Bilder verlassen das iPhone nur mit der Sicherungsdatei. Fragen, Sticker und Texte stehen in
+`inhalte.js`, Rechen- und Speicherregeln in `daten.js`, geprüft mit `npm run test:sparen`. Bei Änderungen in `sw.js` die
+Nummer im Cache-Namen erhöhen. Schrift: Grandstander (SIL Open Font License 1.1).
