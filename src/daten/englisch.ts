@@ -24,8 +24,8 @@ export function englisch(t: Tier | undefined): string | undefined {
   return t?.art ? WOERTER[t.art] : undefined;
 }
 
-export const ZAHLEN_DE = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs'];
-export const ZAHLEN_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'];
+export const ZAHLEN_DE = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'];
+export const ZAHLEN_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
 // Fertige Aufnahmen in public/sprache/ (erzeugt mit frei nutzbaren Stimmen, CC0)
 const S = 'sprache/';

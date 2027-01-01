@@ -224,12 +224,14 @@ function Zaehlen({ config, b, h }: { config: Config; b: number; h: number }) {
   const e = config.einstellungen;
   const auchEnglisch = e.englisch !== false;
   const runden = useRef(0);
+  // 4 bis 10 Bienen: erst bis 7, nach drei Runden bis 10
   const neueAnzahl = (vorher: number) => {
-    const max = runden.current < 3 ? 3 : 5; // erst bis 3, dann bis 5
+    const max = runden.current < 3 ? 7 : 10;
     let n = vorher;
-    while (n === vorher) n = 1 + Math.floor(Math.random() * max);
+    while (n === vorher) n = 4 + Math.floor(Math.random() * (max - 3));
     return n;
   };
+
   const [anzahl, setAnzahl] = useState(() => neueAnzahl(0));
   const [gezaehlt, setGezaehlt] = useState<number[]>([]); // Reihenfolge der angetippten Bienen
   const timer = useRef<number[]>([]);
@@ -238,7 +240,7 @@ function Zaehlen({ config, b, h }: { config: Config; b: number; h: number }) {
 
   useEffect(() => () => timer.current.forEach(clearTimeout), []);
   useEffect(() => {
-    saetzeVorladen([S.frageStart.datei, S.frage.datei, ...[1, 2, 3, 4, 5].flatMap((n) => [S.zahlDe(n).datei, S.endeDe(n).datei, S.endeEn(n).datei])]);
+    saetzeVorladen([S.frageStart.datei, S.frage.datei, ...[1, 2, 3].map((n) => S.zahlDe(n).datei), ...[4, 5, 6, 7, 8, 9, 10].flatMap((n) => [S.zahlDe(n).datei, S.endeDe(n).datei, S.endeEn(n).datei])]);
   }, []);
   useEffect(() => {
     const t = window.setTimeout(() => sage([runden.current === 0 ? S.frageStart : S.frage], e), 400);
@@ -268,7 +270,8 @@ function Zaehlen({ config, b, h }: { config: Config; b: number; h: number }) {
   };
 
   const hoch = h > b * 1.2;
-  const proZeile = hoch ? Math.min(anzahl, 2) : anzahl;
+  // Bis 5 in einer Reihe, darüber zwei Reihen (hochkant: 2 bzw. 3 pro Reihe)
+  const proZeile = hoch ? (anzahl <= 4 ? 2 : 3) : anzahl <= 5 ? anzahl : Math.ceil(anzahl / 2);
   const zeilen = Math.ceil(anzahl / proZeile);
   const zone = { top: h * 0.22, hoehe: h * 0.7 };
   const zelleB = (b * 0.9) / proZeile;
