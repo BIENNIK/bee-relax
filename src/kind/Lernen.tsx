@@ -2,12 +2,12 @@
 // „Where is the …?" – Tiere auf Englisch finden. „Zählen" – Bienen antippen und mitzählen.
 // Die Stimme kommt von der Sprachausgabe des Geräts.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { englisch, ZAHLEN_DE, ZAHLEN_EN } from '../daten/englisch';
+import { englisch, satz as S } from '../daten/englisch';
 import type { Config, Tier } from '../daten/typen';
 import { Biene, Svg } from '../svg/Svg';
 import { tipp } from '../technik/hooks';
-import { sprechenStoppen, sprich } from '../technik/sprache';
-import { spieleTier, tiereVorladen } from '../technik/ton';
+import { sage, sagenStoppen, type Satz } from '../technik/sprache';
+import { saetzeVorladen, spieleTier, tiereVorladen } from '../technik/ton';
 import { TierBild } from './Bilder';
 import { HAKEN } from './Karte';
 import { NachHause } from './Start';
@@ -38,7 +38,7 @@ function mischen<T>(a: T[]): T[] {
 export function Lernen({ config, b, h, onZurueck }: Props) {
   const [spiel, setSpiel] = useState<Spiel | null>(null);
   const haus = Math.max(54, Math.min(90, Math.min(b, h) * 0.11));
-  useEffect(() => () => sprechenStoppen(), []);
+  useEffect(() => () => sagenStoppen(), []);
   return (
     <div className="lernen">
       {spiel === 'wo' && <WoIst config={config} b={b} h={h} />}
@@ -47,7 +47,7 @@ export function Lernen({ config, b, h, onZurueck }: Props) {
       <NachHause
         groesse={haus}
         onZurueck={() => {
-          sprechenStoppen();
+          sagenStoppen();
           if (spiel) setSpiel(null);
           else onZurueck();
         }}
@@ -127,13 +127,16 @@ function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
   const [text, setText] = useState('');
   const timer = useRef<number[]>([]);
 
-  useEffect(() => tiereVorladen(pool), [pool]);
+  useEffect(() => {
+    tiereVorladen(pool);
+    saetzeVorladen(pool.flatMap((t) => [S.wo(t).datei, S.ja(t).datei, S.das(t).datei]));
+  }, [pool]);
   useEffect(() => () => timer.current.forEach(clearTimeout), []);
-  const sag = (t: string) => {
-    setText(t);
-    sprich(t, 'en-US', e);
+  const sag = (...saetze: Satz[]) => {
+    setText(saetze.map((x) => x.text).join(' '));
+    sage(saetze, e);
   };
-  const frage = () => sag(`Where is the ${englisch(runde.ziel)}?`);
+  const frage = () => sag(S.wo(runde.ziel));
   useEffect(() => {
     const t = window.setTimeout(frage, 400);
     return () => clearTimeout(t);
@@ -146,8 +149,8 @@ function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
       setRichtig(true);
       setFalsch(null);
       spieleTier(t, e);
-      setText(`Yes! The ${englisch(t)}!`);
-      timer.current.push(window.setTimeout(() => sag(`Yes! The ${englisch(t)}!`), 1700));
+      setText(S.ja(t).text);
+      timer.current.push(window.setTimeout(() => sag(S.ja(t)), 1700));
       serie.current++;
       let neu = stufe;
       if (serie.current >= 3 && stufe < 4) {
@@ -166,7 +169,7 @@ function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
       serie.current = 0;
       setFalsch(t.id);
       timer.current.push(window.setTimeout(() => setFalsch(null), 700));
-      sag(`That is the ${englisch(t)}. Where is the ${englisch(runde.ziel)}?`);
+      sag(S.das(t), S.wo(runde.ziel));
     }
   };
 
@@ -235,10 +238,10 @@ function Zaehlen({ config, b, h }: { config: Config; b: number; h: number }) {
 
   useEffect(() => () => timer.current.forEach(clearTimeout), []);
   useEffect(() => {
-    const t = window.setTimeout(
-      () => sprich(runden.current === 0 ? 'Wie viele Bienen sind das? Tipp sie an!' : 'Wie viele Bienen?', 'de-DE', e),
-      400,
-    );
+    saetzeVorladen([S.frageStart.datei, S.frage.datei, ...[1, 2, 3, 4, 5].flatMap((n) => [S.zahlDe(n).datei, S.endeDe(n).datei, S.endeEn(n).datei])]);
+  }, []);
+  useEffect(() => {
+    const t = window.setTimeout(() => sage([runden.current === 0 ? S.frageStart : S.frage], e), 400);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anzahl]);
@@ -250,15 +253,11 @@ function Zaehlen({ config, b, h }: { config: Config; b: number; h: number }) {
     setGezaehlt(neu);
     const zahl = neu.length;
     if (zahl < anzahl) {
-      sprich(ZAHLEN_DE[zahl], 'de-DE', e);
+      sage([S.zahlDe(zahl)], e);
       return;
     }
-    // Geschafft: Zahl, dann „… Bienen!", auf Wunsch auch auf Englisch
-    const wort = ZAHLEN_DE[zahl];
-    const satz = zahl === 1 ? 'Eine Biene!' : wort.charAt(0).toUpperCase() + wort.slice(1) + ' Bienen!';
-    sprich(satz, 'de-DE', e, () => {
-      if (auchEnglisch) sprich(zahl === 1 ? 'One bee!' : `${ZAHLEN_EN[zahl]} bees!`, 'en-US', e);
-    });
+    // Geschafft: „Drei Bienen!", auf Wunsch danach „Three bees!"
+    sage(auchEnglisch ? [S.endeDe(zahl), S.endeEn(zahl)] : [S.endeDe(zahl)], e);
     runden.current++;
     timer.current.push(
       window.setTimeout(() => {

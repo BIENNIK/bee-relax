@@ -153,6 +153,7 @@ Nützliche Befehle:
 - **Tageswechsel** um Mitternacht: Erledigt-Status, Tagesausnahmen und Tageszuteilung gelten nur für ihren Tag.
 - **Lizenzen:** Alle Piktogramme, die Biene und die Platzhalter-Tiere sind für dieses Projekt selbst gezeichnet.
   Tierfotos/-töne: siehe `public/tiere/QUELLEN.md`. Wetterdaten: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
+  Sprachaufnahmen: siehe `public/sprache/QUELLEN.md` (CC0).
   Zahnputzlied (`public/zahnputzlied.mp3`): Zahnputzsong der ZZB, [zzb.de](https://www.zzb.de) – laut Projektinhaber GEMA-frei.
 
 ## Extra: Wichtel-Greifer

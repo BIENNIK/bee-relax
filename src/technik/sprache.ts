@@ -1,5 +1,6 @@
 // Gesprochene Wörter über die eingebaute Sprachausgabe des Geräts (funktioniert ohne Internet).
 import type { Einstellungen } from '../daten/typen';
+import { saetzeStoppen, spieleSaetze } from './ton';
 
 function stimme(lang: string): SpeechSynthesisVoice | undefined {
   const alle = window.speechSynthesis.getVoices();
@@ -67,4 +68,40 @@ export function spracheInfo(): string {
   const en = v.filter((x) => x.lang.toLowerCase().replace('_', '-').indexOf('en') === 0).length;
   const de = v.filter((x) => x.lang.toLowerCase().replace('_', '-').indexOf('de') === 0).length;
   return `Sprachausgabe: vorhanden, Stimmen gesamt ${v.length} (Englisch ${en}, Deutsch ${de})`;
+}
+
+/** Ein Satz: fertige Tondatei (public/sprache/…) und zur Not der Text für die Sprachausgabe. */
+export interface Satz {
+  datei: string;
+  text: string;
+  lang: 'en-US' | 'de-DE';
+}
+
+/**
+ * Sätze nacheinander sagen. Erst die mitgelieferten Aufnahmen (klappen auf iPhone/iPad zuverlässig),
+ * nur wenn eine fehlt, die Sprachausgabe des Geräts.
+ */
+export function sage(saetze: Satz[], e: Einstellungen, danach?: () => void) {
+  if (!saetze.length) return;
+  sprechenStoppen();
+  spieleSaetze(
+    saetze.map((s) => s.datei),
+    e,
+  ).then((ok) => {
+    if (ok) {
+      if (danach) danach();
+      return;
+    }
+    // Rückfall: Sprachausgabe, Satz für Satz
+    const weiter = (i: number) => {
+      if (i >= saetze.length) return danach && danach();
+      sprich(saetze[i].text, saetze[i].lang, e, () => weiter(i + 1));
+    };
+    weiter(0);
+  });
+}
+
+export function sagenStoppen() {
+  saetzeStoppen();
+  sprechenStoppen();
 }

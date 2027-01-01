@@ -8,7 +8,8 @@ import { neueId } from '../daten/start';
 import type { Einstellungen as E, Tier } from '../daten/typen';
 import { PersonFoto, TierBild } from '../kind/Bilder';
 import { useJetzt } from '../technik/hooks';
-import { spracheInfo, sprich } from '../technik/sprache';
+import { satz } from '../daten/englisch';
+import { sage, spracheInfo } from '../technik/sprache';
 import { spieleAbschluss, spielePuffer, spieleTier, starteLied, tonCacheLeeren, tonInfo, tonPruefen } from '../technik/ton';
 import { useWetter, wetterBild, wetterPruefen } from '../wetter/wetter';
 import { aufnahmeStarten, bildLaden, bildSpeichern, dateiWaehlen, tonSpeichern, type Aufnahme } from './bilder';
@@ -472,7 +473,7 @@ function TonCheck({ e }: { e: E }) {
       <div className="knopf-reihe">
         <Knopf art="leise" onClick={() => { spieleAbschluss({ ...e, stumm: false }); zeigen(); }}>Test 1: Klang</Knopf>
         <Knopf art="leise" onClick={() => { spieleTier({ id: 'hund', name: 'Hund', art: 'hund', tonDatei: 'tiere/hund.mp3', aktiv: true }, { ...e, stumm: false }); zeigen(); }}>Test 2: Hund</Knopf>
-        <Knopf art="leise" onClick={() => { sprich('Hello! Where is the dog?', 'en-US', { ...e, stumm: false }); zeigen(); }}>Test 3: Stimme</Knopf>
+        <Knopf art="leise" onClick={() => { sage([satz.wo({ id: 'hund', name: 'Hund', art: 'hund', aktiv: true })], { ...e, stumm: false }); zeigen(); }}>Test 3: Stimme</Knopf>
       </div>
       {info && <Hinweis>{info}</Hinweis>}
     </div>

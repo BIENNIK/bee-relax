@@ -330,3 +330,85 @@ export function tonInfo(): string {
   if (!c) return 'Ton-Maschine: nicht vorhanden';
   return `Ton-Maschine: ${c.state === 'running' ? 'läuft' : c.state}, Stilles Audio: ${stille ? (stille.paused ? 'pausiert' : 'spielt') : 'nicht gestartet'}`;
 }
+
+// ---------- Gesprochene Sätze als Tondateien (public/sprache/…) ----------
+
+let satzNr = 0;
+let laufendeQuelle: AudioBufferSourceNode | null = null;
+
+function dateiPuffer(datei: string) {
+  return pufferLaden('datei:' + datei, async () => {
+    const res = await fetch(import.meta.env.BASE_URL + datei);
+    return res.ok ? res.arrayBuffer() : undefined;
+  });
+}
+
+/** Lädt Satzdateien schon mal vor (nur herunterladen, die Ton-Maschine startet erst beim Tipp). */
+export function saetzeVorladen(dateien: string[]) {
+  for (const datei of dateien) {
+    if (!roh.has('datei:' + datei))
+      roh.set(
+        'datei:' + datei,
+        fetch(import.meta.env.BASE_URL + datei)
+          .then((r) => (r.ok ? r.arrayBuffer() : undefined))
+          .catch(() => undefined),
+      );
+  }
+}
+
+/**
+ * Spielt Satzdateien nacheinander ab. Ein neuer Aufruf bricht den vorigen ab.
+ * Ergebnis: true, wenn alles abgespielt wurde; false, wenn eine Datei fehlte.
+ */
+export async function spieleSaetze(dateien: string[], e: Einstellungen): Promise<boolean> {
+  const nr = ++satzNr;
+  if (laufendeQuelle) {
+    try {
+      laufendeQuelle.stop();
+    } catch {
+      /* schon zu Ende */
+    }
+    laufendeQuelle = null;
+  }
+  const c = kontext();
+  if (!c) return false;
+  if (e.stumm) return true;
+  if (c.state !== 'running') c.resume().catch(() => undefined);
+  let puffer: AudioBuffer[];
+  try {
+    puffer = await Promise.all(dateien.map((d) => dateiPuffer(d).then((b) => b ?? Promise.reject(new Error(d)))));
+  } catch {
+    return false;
+  }
+  const laut = Math.max(0.1, Math.min(1, e.lautstaerke * 1.5));
+  for (const b of puffer) {
+    if (nr !== satzNr) return true;
+    await new Promise<void>((fertig) => {
+      const q = c.createBufferSource();
+      const g = c.createGain();
+      q.buffer = b;
+      g.gain.value = laut;
+      q.connect(g);
+      g.connect(c.destination);
+      q.onended = () => fertig();
+      laufendeQuelle = q;
+      q.start(0);
+      // Sicherheitsnetz, falls onended auf alten Geräten ausbleibt
+      window.setTimeout(fertig, b.duration * 1000 + 300);
+    });
+  }
+  if (nr === satzNr) laufendeQuelle = null;
+  return true;
+}
+
+export function saetzeStoppen() {
+  satzNr++;
+  if (laufendeQuelle) {
+    try {
+      laufendeQuelle.stop();
+    } catch {
+      /* egal */
+    }
+    laufendeQuelle = null;
+  }
+}
