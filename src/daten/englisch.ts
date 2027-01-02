@@ -18,6 +18,13 @@ const WOERTER: Record<string, string> = {
   seeloewe: 'sea lion',
   frosch: 'frog',
   amsel: 'bird',
+  hahn: 'rooster',
+  elefant: 'elephant',
+  affe: 'monkey',
+  eule: 'owl',
+  wolf: 'wolf',
+  biene: 'bee',
+  rabe: 'crow',
 };
 
 export function englisch(t: Tier | undefined): string | undefined {
@@ -30,10 +37,17 @@ export const ZAHLEN_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 
 // Fertige Aufnahmen in public/sprache/ (erzeugt mit frei nutzbaren Stimmen, CC0)
 const S = 'sprache/';
 const A = (t: Tier) => t.art ?? '';
+const mehrzahl = (en: string) => /s$/.test(en) && en !== 'bus';
+/** Sätze zu einem beliebigen Lernwort (Schlüssel = Dateiname, en = englisches Wort) */
+export const satzWort = {
+  wo: (key: string, en: string) => ({ datei: `${S}en/wo-${key}.mp3`, text: mehrzahl(en) ? `Where are the ${en}?` : `Where is the ${en}?`, lang: 'en-US' as const }),
+  ja: (key: string, en: string) => ({ datei: `${S}en/ja-${key}.mp3`, text: `Yes! The ${en}!`, lang: 'en-US' as const }),
+  das: (key: string, en: string) => ({ datei: `${S}en/das-${key}.mp3`, text: mehrzahl(en) ? `Those are the ${en}.` : `That is the ${en}.`, lang: 'en-US' as const }),
+};
 export const satz = {
-  wo: (t: Tier) => ({ datei: `${S}en/wo-${A(t)}.mp3`, text: `Where is the ${englisch(t)}?`, lang: 'en-US' as const }),
-  ja: (t: Tier) => ({ datei: `${S}en/ja-${A(t)}.mp3`, text: `Yes! The ${englisch(t)}!`, lang: 'en-US' as const }),
-  das: (t: Tier) => ({ datei: `${S}en/das-${A(t)}.mp3`, text: `That is the ${englisch(t)}.`, lang: 'en-US' as const }),
+  wo: (t: Tier) => satzWort.wo(A(t), englisch(t) ?? ''),
+  ja: (t: Tier) => satzWort.ja(A(t), englisch(t) ?? ''),
+  das: (t: Tier) => satzWort.das(A(t), englisch(t) ?? ''),
   wort: (t: Tier) => ({ datei: `${S}en/wort-${A(t)}.mp3`, text: `${englisch(t)}!`, lang: 'en-US' as const }),
   zahlDe: (n: number) => ({ datei: `${S}de/zahl-${n}.mp3`, text: ZAHLEN_DE[n], lang: 'de-DE' as const }),
   endeDe: (n: number) => ({

@@ -268,7 +268,7 @@ function BelohnungUndTon() {
           />
           <TonCheck e={e} />
           <Hinweis>
-            „Spielen“ hat zwei kurze Lernspiele: Tiere auf Englisch finden („Where is the dog?“) und Bienen zählen. Die Stimme
+            „Spielen“ hat drei kurze Lernspiele: Tiere auf Englisch finden („Where is the dog?“), Obst & Gemüse auf Englisch und Bienen zählen. Die Stimme
             kommt von der Sprachausgabe des Geräts. Am meisten lernt Ihr Kind, wenn Sie mitspielen und die Wörter nachsprechen.
           </Hinweis>
         </>

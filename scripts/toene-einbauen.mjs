@@ -23,13 +23,20 @@ export const ERKENNUNG = [
   ['schaf', ['sheep', 'schaf', 'lamb', 'lamm']],
   ['ziege', ['goat', 'ziege']],
   ['katze', ['cat', 'katze', 'kater', 'tomcat', 'meow', 'miau']],
-  ['huhn', ['chicken', 'hen', 'huhn', 'rooster', 'hahn']],
+  ['hahn', ['rooster', 'hahn']],
+  ['huhn', ['chicken', 'hen', 'huhn']],
   ['ente', ['duck', 'ente', 'mallard']],
   ['schwein', ['pig', 'schwein', 'oink']],
   ['pinguin', ['penguin', 'pinguin']],
   ['giraffe', ['giraffe']],
   ['frosch', ['frog', 'frosch']],
   ['amsel', ['amsel', 'blackbird', 'vogel', 'bird']],
+  ['elefant', ['elephant', 'elefant']],
+  ['affe', ['monkey', 'affe']],
+  ['eule', ['-owl', 'eule']],
+  ['wolf', ['wolf']],
+  ['biene', ['-bee', 'biene']],
+  ['rabe', ['-crow', 'rabe', 'krähe']],
 ];
 
 function erkenne(name) {

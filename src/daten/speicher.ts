@@ -16,7 +16,8 @@ function ladeConfig(): Config {
     const gespeichert = JSON.parse(roh) as Partial<Config>;
     // Einmalig: neu mitgelieferte Tiere zu einer älteren Einstellung hinzufügen.
     const v = gespeichert.version ?? 1;
-    if (v < 2 && gespeichert.tiere) {
+    // (v4: sieben weitere Tiere mit echten Geräuschen)
+    if (v < 4 && gespeichert.tiere) {
       const da = new Set(gespeichert.tiere.map((t) => t.art ?? t.id));
       gespeichert.tiere = [...gespeichert.tiere, ...START_TIERE.filter((t) => !da.has(t.art ?? t.id))];
     }

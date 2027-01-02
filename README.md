@@ -147,8 +147,9 @@ Nützliche Befehle:
   sonst eine Tondatei wählen.
 - **Zeitfenster:** Morgen 6:00–10:00, Mittag 11:30–14:30, Abend 17:30–20:30 (im Elternmodus änderbar).
   Außerhalb schläft die Biene. „Von Hand gewählt" gilt bis zum nächsten Zeitfenster.
-- **Spielen & Lernen:** Kachel „Spielen“ auf dem Startbildschirm mit zwei kurzen Spielen: „Where is the …?“
-  (Tiere auf Englisch finden, 2 bis 4 Tiere zur Auswahl je nach Treffsicherheit) und Bienen zählen (erst bis 3, dann bis 5).
+- **Spielen & Lernen:** Kachel „Spielen“ auf dem Startbildschirm mit drei kurzen Spielen: „Where is the …?“
+  mit 23 Tieren oder 20× Obst & Gemüse (2 bis 4 Bilder zur Auswahl je nach Treffsicherheit) und Bienen zählen (4 bis 10).
+  Neue Wortgruppen: Bilder in `src/svg/`, Wörter in einer Liste wie `ESSEN` in `src/svg/essen.ts`, Aufnahmen in `public/sprache/en/`.
   Nach jedem Tiergeräusch sagt die App das englische Wort. Stimme: Sprachausgabe des Geräts, ohne Internet.
 - **Tageswechsel** um Mitternacht: Erledigt-Status, Tagesausnahmen und Tageszuteilung gelten nur für ihren Tag.
 - **Lizenzen:** Alle Piktogramme, die Biene und die Platzhalter-Tiere sind für dieses Projekt selbst gezeichnet.

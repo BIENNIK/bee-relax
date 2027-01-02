@@ -2,17 +2,32 @@
 // „Where is the …?" – Tiere auf Englisch finden. „Zählen" – Bienen antippen und mitzählen.
 // Die Stimme kommt von der Sprachausgabe des Geräts.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { englisch, satz as S } from '../daten/englisch';
+import { englisch, satz as S, satzWort as W } from '../daten/englisch';
+import { ESSEN, ESSEN_BILDER } from '../svg/essen';
 import type { Config, Tier } from '../daten/typen';
 import { Biene, Svg } from '../svg/Svg';
 import { tipp } from '../technik/hooks';
 import { sage, sagenStoppen, type Satz } from '../technik/sprache';
-import { saetzeVorladen, spieleTier, tiereVorladen } from '../technik/ton';
+import { saetzeVorladen, spieleAbschluss, spieleTier, tiereVorladen } from '../technik/ton';
 import { TierBild } from './Bilder';
 import { HAKEN } from './Karte';
 import { NachHause } from './Start';
 
-type Spiel = 'wo' | 'zaehlen';
+type Spiel = 'tiere' | 'essen' | 'zaehlen';
+
+/** Ein Lernwort: ein Tier (mit Geräusch) oder Obst/Gemüse */
+interface Wort {
+  id: string;
+  en: string;
+  tier?: Tier;
+}
+
+function WortBild({ wort }: { wort: Wort }) {
+  if (wort.tier) return <TierBild tier={wort.tier} />;
+  return <Svg markup={ESSEN_BILDER[wort.id]} viewBox="0 0 120 120" className="tierfoto" fuellen />;
+}
+
+const ESSEN_WOERTER: Wort[] = ESSEN.map((x) => ({ id: x.id, en: x.en }));
 
 interface Props {
   config: Config;
@@ -39,9 +54,16 @@ export function Lernen({ config, b, h, onZurueck }: Props) {
   const [spiel, setSpiel] = useState<Spiel | null>(null);
   const haus = Math.max(54, Math.min(90, Math.min(b, h) * 0.11));
   useEffect(() => () => sagenStoppen(), []);
+  // Alle Tiere mit englischem Wort; eingeschaltete bevorzugt, aber mindestens 4
+  const tierWoerter = useMemo<Wort[]>(() => {
+    const mitWort = config.tiere.filter((t) => englisch(t));
+    const aktiv = mitWort.filter((t) => t.aktiv);
+    return (aktiv.length >= 4 ? aktiv : mitWort).map((t) => ({ id: t.art ?? t.id, en: englisch(t) ?? '', tier: t }));
+  }, [config.tiere]);
   return (
     <div className="lernen">
-      {spiel === 'wo' && <WoIst config={config} b={b} h={h} />}
+      {spiel === 'tiere' && <WoIst key="tiere" config={config} woerter={tierWoerter} b={b} h={h} />}
+      {spiel === 'essen' && <WoIst key="essen" config={config} woerter={ESSEN_WOERTER} b={b} h={h} />}
       {spiel === 'zaehlen' && <Zaehlen config={config} b={b} h={h} />}
       {!spiel && <Auswahl config={config} b={b} h={h} onWahl={setSpiel} />}
       <NachHause
@@ -56,10 +78,11 @@ export function Lernen({ config, b, h, onZurueck }: Props) {
   );
 }
 
-/** Zwei große Kacheln: Tiere finden oder Bienen zählen. */
+/** Drei große Kacheln: Tiere auf Englisch, Obst & Gemüse auf Englisch, Bienen zählen. */
 function Auswahl({ config, b, h, onWahl }: { config: Config; b: number; h: number; onWahl: (s: Spiel) => void }) {
   const hoch = h > b * 1.2;
-  const w = hoch ? Math.min(b * 0.62, h * 0.34) : Math.min(b * 0.36, h * 0.6);
+  const n = 3;
+  const w = hoch ? Math.min(b * 0.5, (h * 0.8) / n / 1.12) : Math.min((b * 0.86) / n - b * 0.03, h * 0.58);
   const kh = w * 1.08;
   const zwei = useMemo(() => {
     const m = config.tiere.filter((t) => englisch(t));
@@ -67,31 +90,41 @@ function Auswahl({ config, b, h, onWahl }: { config: Config; b: number; h: numbe
     const hd = m.find((t) => t.art === 'hund') ?? m[1];
     return [k, hd];
   }, [config.tiere]);
+  const abstand = hoch ? (h * 0.86 - n * kh) / (n + 1) : (b - n * w) / (n + 1);
   const pos = (i: number) =>
     hoch
-      ? { left: (b - w) / 2, top: h * 0.12 + i * (kh + h * 0.05) }
-      : { left: b / 2 - w - b * 0.03 + i * (w + b * 0.06), top: (h - kh) / 2 + h * 0.03 };
+      ? { left: (b - w) / 2, top: h * 0.1 + abstand + i * (kh + abstand) }
+      : { left: abstand + i * (w + abstand), top: (h - kh) / 2 + h * 0.03 };
+  const name = (t: string) => (
+    <div className="lern-kachel-name" style={{ fontSize: Math.max(15, w * 0.1) }}>
+      {t}
+    </div>
+  );
   return (
     <>
-      <div className="lern-kachel" style={{ ...pos(0), width: w, height: kh }} {...tipp(() => onWahl('wo'))}>
+      <div className="lern-kachel" style={{ ...pos(0), width: w, height: kh }} {...tipp(() => onWahl('tiere'))}>
         <div className="lern-kachel-bild lern-zwei">
           <div className="lern-zwei-tier"><TierBild tier={zwei[0]} /></div>
           <div className="lern-zwei-tier"><TierBild tier={zwei[1]} /></div>
           <span className="lern-frage">?</span>
         </div>
-        <div className="lern-kachel-name" style={{ fontSize: Math.max(16, w * 0.1) }}>
-          Where is…?
-        </div>
+        {name('Animals')}
       </div>
-      <div className="lern-kachel" style={{ ...pos(1), width: w, height: kh }} {...tipp(() => onWahl('zaehlen'))}>
+      <div className="lern-kachel" style={{ ...pos(1), width: w, height: kh }} {...tipp(() => onWahl('essen'))}>
+        <div className="lern-kachel-bild lern-zwei">
+          <div className="lern-zwei-tier"><Svg markup={ESSEN_BILDER.apfel} viewBox="0 0 120 120" className="tierfoto" fuellen /></div>
+          <div className="lern-zwei-tier"><Svg markup={ESSEN_BILDER.karotte} viewBox="0 0 120 120" className="tierfoto" fuellen /></div>
+          <span className="lern-frage">?</span>
+        </div>
+        {name('Fruit & Veggies')}
+      </div>
+      <div className="lern-kachel" style={{ ...pos(2), width: w, height: kh }} {...tipp(() => onWahl('zaehlen'))}>
         <div className="lern-kachel-bild lern-bienen">
           {[0, 1, 2].map((i) => (
             <Biene key={i} className="lern-mini-biene" />
           ))}
         </div>
-        <div className="lern-kachel-name" style={{ fontSize: Math.max(16, w * 0.1) }}>
-          1 · 2 · 3
-        </div>
+        {name('1 · 2 · 3')}
       </div>
     </>
   );
@@ -100,17 +133,13 @@ function Auswahl({ config, b, h, onWahl }: { config: Config; b: number; h: numbe
 // ---------- Spiel 1: Where is the …? ----------
 
 interface Runde {
-  ziel: Tier;
-  optionen: Tier[];
+  ziel: Wort;
+  optionen: Wort[];
 }
 
-function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
+function WoIst({ config, woerter, b, h }: { config: Config; woerter: Wort[]; b: number; h: number }) {
   const e = config.einstellungen;
-  const pool = useMemo(() => {
-    const mitWort = config.tiere.filter((t) => englisch(t));
-    const aktiv = mitWort.filter((t) => t.aktiv);
-    return aktiv.length >= 4 ? aktiv : mitWort;
-  }, [config.tiere]);
+  const pool = woerter;
   const [stufe, setStufe] = useState(2); // so viele Tiere zur Auswahl (2 bis 4)
   const serie = useRef(0);
   const letztes = useRef('');
@@ -128,29 +157,35 @@ function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
   const timer = useRef<number[]>([]);
 
   useEffect(() => {
-    tiereVorladen(pool);
-    saetzeVorladen(pool.flatMap((t) => [S.wo(t).datei, S.ja(t).datei, S.das(t).datei]));
+    tiereVorladen(pool.map((w) => w.tier).filter((t): t is Tier => !!t));
+    saetzeVorladen(pool.flatMap((w) => [W.wo(w.id, w.en).datei, W.ja(w.id, w.en).datei, W.das(w.id, w.en).datei]));
   }, [pool]);
   useEffect(() => () => timer.current.forEach(clearTimeout), []);
   const sag = (...saetze: Satz[]) => {
     setText(saetze.map((x) => x.text).join(' '));
     sage(saetze, e);
   };
-  const frage = () => sag(S.wo(runde.ziel));
+  const frage = () => sag(W.wo(runde.ziel.id, runde.ziel.en));
   useEffect(() => {
     const t = window.setTimeout(frage, 400);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runde]);
 
-  const antippen = (t: Tier) => {
+  const antippen = (t: Wort) => {
     if (richtig) return;
     if (t.id === runde.ziel.id) {
       setRichtig(true);
       setFalsch(null);
-      spieleTier(t, e);
-      setText(S.ja(t).text);
-      timer.current.push(window.setTimeout(() => sag(S.ja(t)), 1700));
+      // Tiere: erst das Geräusch, dann „Yes!“ – Obst & Gemüse: gleich „Yes!“
+      setText(W.ja(t.id, t.en).text);
+      if (t.tier) {
+        spieleTier(t.tier, e);
+        timer.current.push(window.setTimeout(() => sag(W.ja(t.id, t.en)), 1700));
+      } else {
+        spieleAbschluss(e);
+        timer.current.push(window.setTimeout(() => sag(W.ja(t.id, t.en)), 700));
+      }
       serie.current++;
       let neu = stufe;
       if (serie.current >= 3 && stufe < 4) {
@@ -169,7 +204,7 @@ function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
       serie.current = 0;
       setFalsch(t.id);
       timer.current.push(window.setTimeout(() => setFalsch(null), 700));
-      sag(S.das(t), S.wo(runde.ziel));
+      sag(W.das(t.id, t.en), W.wo(runde.ziel.id, runde.ziel.en));
     }
   };
 
@@ -207,7 +242,7 @@ function WoIst({ config, b, h }: { config: Config; b: number; h: number }) {
             style={{ left: x, top: y, width: g, height: g }}
             {...tipp(() => antippen(t))}
           >
-            <TierBild tier={t} />
+            <WortBild wort={t} />
             {richtig && istZiel && (
               <Svg markup={HAKEN} viewBox="0 0 100 100" className="haken" style={{ width: g * 0.3, height: g * 0.3, left: -g * 0.06, top: -g * 0.06 }} />
             )}

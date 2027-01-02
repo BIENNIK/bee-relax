@@ -34,5 +34,38 @@
   },
   "frosch": {
     "ton": "tiere/frosch.mp3"
+  },
+  "biene": {
+    "ton": "tiere/biene.mp3"
+  },
+  "huhn": {
+    "ton": "tiere/huhn.mp3"
+  },
+  "kuh": {
+    "ton": "tiere/kuh.mp3"
+  },
+  "rabe": {
+    "ton": "tiere/rabe.mp3"
+  },
+  "elefant": {
+    "ton": "tiere/elefant.mp3"
+  },
+  "pferd": {
+    "ton": "tiere/pferd.mp3"
+  },
+  "affe": {
+    "ton": "tiere/affe.mp3"
+  },
+  "eule": {
+    "ton": "tiere/eule.mp3"
+  },
+  "hahn": {
+    "ton": "tiere/hahn.mp3"
+  },
+  "schaf": {
+    "ton": "tiere/schaf.mp3"
+  },
+  "wolf": {
+    "ton": "tiere/wolf.mp3"
   }
 }
